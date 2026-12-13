@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Audit shared memory access between users in your apps. AINS Brain lets owners inspect delegate calls newest first with listAccess. Grants support read or read_write scopes.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/auditing-shared-memory-access-companion-apps?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Sharing data between users in companion apps requires strict boundaries. In AINS Brain, delegates access memory using the asUserId option under explicit grants within the same account. Owners can track every external recall or retain action through listAccess, which returns records newest first.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/auditing-shared-memory-access-companion-apps?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Track delegation in AINS Brain: set asUserId per call and audit actions newest first using listAccess. Grants never cross accounts.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/auditing-shared-memory-access-companion-apps?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "Building collaborative companion apps requires verifiable boundaries. AINS Brain enables end users to share memory within an account through explicit read or read_write grants. When a collaborator interacts with another user's stored facts, pass their identifier via the asUserId option. Every delegated call is logged automatically: owners can query listAccess to inspect all operations performed under their grants, returned newest first. Revocations take effect at once, and administrative calls like delete, export, or grant management remain restricted to the owner.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/auditing-shared-memory-access-companion-apps?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "日記や習慣の共有機能で、他者がいつ記録を閲覧したか把握できていますか？AINS BrainではlistAccessを呼ぶことで、付与の下で別のユーザーが実行したrecallやretain操作を新しい順に一覧取得できます。監査ログによる透明性の確保に役立ちます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/auditing-shared-memory-access-companion-apps?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "共有メモリのアクセス管理。AINS BrainではasUserIdを指定して代理アクセスを実行できます。値が空や空白だと400エラーになります。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/auditing-shared-memory-access-companion-apps?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "コンパニオンアプリでユーザー同士が習慣や予定を共有する際、権限のスコープ管理が重要になります。AINS BrainではcreateGrantで同一アカウント内の別エンドユーザーへreadまたはread_write権限を付与可能です。共有解除時はrevokeGrantで直ちに取り消せます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/auditing-shared-memory-access-companion-apps?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Transparenz bei geteiltem Speicher: Über AINS Brain lassen sich Berechtigungen mit `createGrant` vergeben. Werden Fakten im Namen anderer Nutzer per `asUserId` abgerufen, zeichnet `listAccess` jeden Aufruf chronologisch auf (neueste zuerst). Aktionen wie delete oder export bleiben strikt beim Eigentümer. #Datenschutz\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/auditing-shared-memory-access-companion-apps?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Geteilte Speicherinhalte in Begleiter-Apps erfordern saubere Grenzen und Nachvollziehbarkeit. AINS Brain regelt dies über Grants mit `read`- oder `read_write`-Rechten innerhalb desselben Kontos. Mitarbeiter agieren mit gesetzter `asUserId` Option, die über den Header AINS-As-User geprüft wird. Fehlt dieser, ist er leer oder mehrfach vorhanden, antwortet die Schnittstelle mit Status 400. Über die Methode `listAccess` sieht der Dateneigentümer jederzeit genau, welche Lese- oder Schreibaufrufe externe Nutzer getätigt haben. Sensible Aktionen wie export, delete oder never_true bleiben geschützt beim Eigentümer.\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/auditing-shared-memory-access-companion-apps?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Contrôlez les accès partagés aux faits enregistrés : AINS Brain intègre le partage entre utilisateurs finaux via createGrant avec les portées read ou read_write. L'en-tête AINS-As-User identifie le délégataire et rejette la requête en code 400 s'il est vide. Les propriétaires peuvent appeler listAccess pour auditer chaque action.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/auditing-shared-memory-access-companion-apps?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Gérer la délégation d'accès entre utilisateurs dans une application exige une traçabilité sans faille. Dans AINS Brain, un utilisateur final peut autoriser un collaborateur du même compte grâce à la méthode createGrant. Lors d'une lecture ou d'une écriture déléguée avec recall ou retain, l'option par appel asUserId transmet l'identité de l'appelant. Pour garantir la transparence, le propriétaire peut invoquer listAccess : cette méthode énumère chaque appel effectué sous ses accords, du plus récent au plus ancien, afin d'auditer précisément l'activité enregistrée sur ses données.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/auditing-shared-memory-access-companion-apps?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "AINS Brain은 grant 기반 메모리 공유를 지원합니다. asUserId 옵션과 listAccess 호출로 협력자의 접근 기록을 확인해 보세요. #AINSBrain\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/auditing-shared-memory-access-companion-apps?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "컴패니언 앱에서 사용자 간 메모리를 안전하게 공유하려면 명확한 감사 추적이 필요합니다. AINS Brain에서는 createGrant로 read 또는 read_write 권한을 부여하고, 협력자는 asUserId 옵션을 설정해 recall을 호출합니다. 소유자는 listAccess를 호출하여 자신의 메모리에 발생한 접근 기록을 최신순으로 확인할 수 있습니다. 비어 있거나 중복된 대리자 헤더는 400으로 거부되어 안전한 위임 관리를 돕습니다.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/auditing-shared-memory-access-companion-apps?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "Al compartir datos entre usuarios, la cabecera AINS-As-User designa a quien delega la llamada. Enviar este valor vacío o duplicado produce un error 400. Con AINS Brain, el propietario usa listAccess para auditar cada operación recall o retain hecha bajo sus concesiones, ordenadas desde las más recientes. #DesarrolloWeb\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/auditing-shared-memory-access-companion-apps?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Compartilhe memórias entre usuários sem perder o controle de auditoria. No AINS Brain, delegados usam o cabeçalho AINS-As-User via asUserId para ler dados concedidos com escopo read ou read_write. O proprietário audita cada operação chamando listAccess, listando as ações mais recentes primeiro. #Desenvolvimento\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/auditing-shared-memory-access-companion-apps?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
