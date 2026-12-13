@@ -89,7 +89,9 @@ const RULES = (slug) => `Rules (a program checks every one; an article that brea
 4. Never use these words in any form: ${BANNED_EXAMPLES}. Name no company, product, engine or test other than AINS Brain and its SDK.
 5. Do not mention human languages, translation or locales at all.
 6. Links: only ${SITE}/... and nothing else.
-7. Where FACTS says a feature is "preview", say it is in preview. The service is in public beta.`;
+7. Where FACTS says a feature is "preview", say it is in preview. The service is in public beta.
+8. Write for a busy developer. Tell one story from start to end; do not drift into a second problem. In the prose, write dates the way people talk ("in January", "eight months later"), never timestamps; exact timestamps belong only in the code. Say each fact once.
+9. Show the payoff: right after the code, show what the key calls return (a short \`\`\`json block or a sentence naming the answer, using only fields from the answer shapes under SDK), so the reader sees the result, not only the call. In the code, use what each call returns instead of discarding it.`;
 
 /** An article without its fenced code blocks: the back-translation compares prose only (the code check covers code,
  *  and a translation may translate code comments). */
@@ -122,7 +124,7 @@ export function requestFor(task, input) {
     };
   }
   if (task === "social") {
-    const system = `Write one short post per channel about the article below, in ${input.lang === "en" ? "English" : LANG_NAME[input.lang]}, for developers. Each post is written fresh: a different opening and a different concrete detail from the article (a fact, a field or a call). Lengths: ${input.channels.map((c) => `${c} ${SOCIAL_LIMIT[c]}`).join("; ")}. No link and no AI label (both are added). At most one hashtag. Same rules as the article: only facts in it, never these words: ${BANNED_EXAMPLES}; no superlatives; do not mention human languages or translation. Answer with JSON only: {"posts": {${input.channels.map((c) => `"${c}": string`).join(", ")}}}.`;
+    const system = `Write one short post per channel about the article below, in ${input.lang === "en" ? "English" : LANG_NAME[input.lang]}, for developers. Each post is written fresh and must make a busy developer stop scrolling: open with the reader's problem or a short question they would recognise from their own app (not with the product name), then give one concrete outcome from the article (what their user or agent gets). Name an API call or field at most once per post, and only if it helps; plain words over method names. Each post uses a different opening and a different detail. Lengths: ${input.channels.map((c) => `${c} ${SOCIAL_LIMIT[c]}`).join("; ")}. No link and no AI label (both are added). At most one hashtag. Same rules as the article: only facts in it, never these words: ${BANNED_EXAMPLES}; no superlatives; do not mention human languages or translation. Answer with JSON only: {"posts": {${input.channels.map((c) => `"${c}": string`).join(", ")}}}.`;
     return { system, user: JSON.stringify({ title: input.title, body_markdown: input.body }), maxOutputTokens: MAX_OUT.social, json: true, thinkingLevel: THINK.social };
   }
   throw new Error(`unknown task ${task}`);
