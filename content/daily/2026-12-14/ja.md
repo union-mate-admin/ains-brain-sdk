@@ -10,7 +10,7 @@ index: false
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":1,"on":"2026-12-14","differences":[]}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n4lnqvodbq2t","at":"2026-12-14"}}
 ---
 
 営業ワークフローにおいて、通話全体で正確な記録を維持することは不可欠です。営業担当者が時間の経過とともにアカウント詳細をメモしていくシナリオを考えてみましょう。2月に、あるアカウントの主幹担当者はIT部門責任者のDana Leeであると商談メモに記載されました。数か月後の9月、別の商談メモには主幹担当者がIT部門責任者のSam Ortizに変更されたと記録されます。

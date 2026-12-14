@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"devto":{"url":"https://dev.to/union_mate/deleting-sales-call-notes-and-user-memory-in-ains-brain-3b2o","at":"2026-12-14"},"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n4lnqviccn26","at":"2026-12-14"}}
 ---
 
 In sales workflows, keeping accurate records across calls is critical. Consider a scenario where a sales representative notes down account details over time. In February, a sales note states that the main contact for an account is Dana Lee, head of IT. Several months later, in September, another sales note records that the main contact changed to Sam Ortiz, head of IT.
