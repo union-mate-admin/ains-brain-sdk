@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Patient moved their regular visit from Tuesday to Thursday, but your assistant offers the old slot? Handle 202 writes with waitForRequest so schedule updates settle before answers go out.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/clinic-booking-assistant-pending-writes?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Patient moved their appointment from Tuesday to Thursday, but your booking assistant still suggests the old slot? Blind retries on pending writes cause race conditions. Checking status with waitForRequest ensures updated facts settle, so subsequent schedule checks return the Thursday booking instead of superseded slots.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/clinic-booking-assistant-pending-writes?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Patient changed their visit day, but your assistant quotes the old slot? Handle 202 pending writes so memory resolves the right schedule.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/clinic-booking-assistant-pending-writes?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "What happens when a patient tells your booking assistant their regular visit moved from Tuesday to Thursday, but the update write answers 202? Firing blind retries risks race conditions and double writes. Instead of guessing, inspect the request state with waitForRequest. When the write settles as stored, your assistant supersedes the February record and answers Thursday for subsequent inquiries. Using an Idempotency-Key guarantees the operation is stored once and charged once, keeping clinic schedules accurate over time.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/clinic-booking-assistant-pending-writes?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "予約日時の変更を記録したはずなのに、古い枠が案内されていませんか？書き込み時に202が返る非同期な状況でも、状態確定を待機して保存することで過去の事実が正しく更新され、アシスタントが最新の正しい日時を案内できるようになります。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/clinic-booking-assistant-pending-writes?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "予約変更を保存したのに古い日時を案内していませんか？書き込み保留の追跡により、競合や重複を防いで最新の予定枠を正しく案内できます。#開発者\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/clinic-booking-assistant-pending-writes?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "ユーザーから「定期予約を木曜に変更したい」と言われたのに、過去の火曜日のメモを参照して案内していませんか？書き込み処理で202が返る遅延時でも、状態確定を追跡して保存を完了させることで、古い事実を上書きして現在の正しい枠を返せるようになります。過去の日付時点の状態を振り返る問い合わせも可能です。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/clinic-booking-assistant-pending-writes?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Bucht Ihr Assistent noch Termine am Dienstag, obwohl der Patient längst auf Donnerstag gewechselt hat? Wenn ein Schreibvorgang mit 202 antwortet, hilft waitForRequest bei AINS Brain, den Status sauber aufzulösen, bevor die Bestätigung rausgeht. So erhält der Nutzer verlässliche Fakten statt alter Termindaten. #WebDev\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/clinic-booking-assistant-pending-writes?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Was passiert in Ihrem Buchungsassistenten, wenn ein Patient seinen regulären Termin verschiebt, das Netzwerk aber während des Speicherns verzögert antwortet? Wer bei einem Status 202 blind wiederholt, riskiert Race Conditions und widersprüchliche Buchungen. Bei AINS Brain liefert ein ausstehender Schreibvorgang eine request_id. Durch gezieltes Warten mit waitForRequest oder Abfragen über getRequest stellt Ihre Anwendung sicher, dass die Änderung als stored bestätigt ist, bevor der Assistent antwortet. Ihr Nutzer erhält so den aktuellen Donnerstagstermin statt alter Daten aus dem Februar.\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/clinic-booking-assistant-pending-writes?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Un patient décale son rendez-vous du mardi au jeudi, mais votre assistant propose encore l'ancien créneau ? Quand une mise à jour d'état prend du temps, l'API renvoie un statut 202. Avec waitForRequest, votre code attend la stabilisation de l'écriture pour éviter les conflits d'horaires dans les réservations. #dev\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/clinic-booking-assistant-pending-writes?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Votre assistant de réservation s'emmêle-t-il les pinceaux quand un utilisateur modifie une habitude prise des mois plus tôt ? Si le réseau tarde à valider l'enregistrement d'un nouveau créneau, retenter l'écriture à l'aveugle risque de créer des doublons. Avec AINS Brain, l'opération renvoie un code 202 en cas de traitement différé. En utilisant une Idempotency-Key et en vérifiant l'état via brain.waitForRequest, votre assistant s'assure que l'information est bien enregistrée avant de répondre. Résultat : le bon créneau est confirmé sans doublon ni conflit d'agenda.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/clinic-booking-assistant-pending-writes?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "예약 변경 요청 후 이전 시간대를 제안하나요? 202 대기 응답을 확인하면 중복 저장 없이 최신 사실로 확정됩니다. #AINSBrain\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/clinic-booking-assistant-pending-writes?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "사용자가 일정을 변경했는데도 봇이 지난달 예약 시간을 다시 꺼내나요? 네트워크 지연으로 쓰기 결과가 지연될 때 무작정 재시도하면 중복 작업이 발생합니다. AINS Brain에서는 202 대기 상태를 `waitForRequest`로 폴링해 처리 상태를 확인하고 안전하게 동기화할 수 있습니다. 상태가 확정된 뒤 사실을 조회하면 지난 기록 대신 변경된 최신 일정을 정확히 안내합니다. #개발자\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/clinic-booking-assistant-pending-writes?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tu asistente de citas sigue sugiriendo horarios viejos tras un cambio de fecha? Si una actualización tarda, la API responde 202 con un request id. Con AINS Brain y waitForRequest esperas la confirmación para responderle al paciente con el dato cronológico exacto, sin duplicar operaciones ni crear condiciones de carrera. #Desarrollo\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/clinic-booking-assistant-pending-writes?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Seu assistente ainda sugere o horário antigo após o paciente mudar a rotina? Se a atualização demorar e retornar status 202, disparar repetições cegas gera dados duplicados. Usando waitForRequest no AINS Brain, seu código aguarda a gravação estabilizar e recupera a data atualizada sem conflitos de agenda. #desenvolvimento\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/clinic-booking-assistant-pending-writes?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
