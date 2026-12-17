@@ -10,7 +10,7 @@ index: false
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":1,"on":"2026-12-17","differences":[]}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n4t6xwkfbb2b","at":"2026-12-17"}}
 ---
 
 顧客がカスタマーサポートデスクに連絡してきます。2月に、最初の配送指示が共有されます。「今後の注文は 12 Elm Street, Leeds に発送してください。」7か月後の9月、更新の連絡が届きます。「引っ越しました。これからは 4 Harbour Road, Bristol に発送してください。」

@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n4t6xw6cqd2d","at":"2026-12-17"}}
 ---
 
 A customer reaches out to your customer support desk. In February, they share their initial delivery instructions: "Please ship my orders to 12 Elm Street, Leeds." Seven months later, in September, they write back with an update: "I moved. Ship my orders to 4 Harbour Road, Bristol from now on."
