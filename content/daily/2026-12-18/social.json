@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "User habits shift, but overwriting memory breaks past reflections. AINS Brain lets you recall memories using an as_of timestamp, returning facts as they stood on any chosen date.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/ai-companion-recall-as-of?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Does your agent nudge users about outdated routines after their habits shift? Overwriting history breaks retrospectives, while keeping both creates conflicts. AINS Brain stores dated memories with retain, allowing recall with an as_of timestamp so your agent accesses what was true then without mixing it with today. #developers\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/ai-companion-recall-as-of?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "User habits change over time. If your agent overwrites the past, it loses context. AINS Brain uses as_of timestamps to recall true past facts.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/ai-companion-recall-as-of?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "Still struggling with an agent that references outdated user routines after habits shift? If you simply overwrite old data, your application loses the ability to reconstruct how a user lived during earlier reflections. If you keep both entries active without dates, your agent gets confused by conflicting details. AINS Brain addresses this by storing dated facts. Using the recall capability with an as_of timestamp returns the facts true at that specific point in time, complete with source text and original dates, keeping past retrospectives accurate.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/ai-companion-recall-as-of?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "ユーザーの生活習慣が変わったとき、古い記録を上書きして過去の文脈を失っていませんか？AINS Brainなら、as_ofタイムスタンプを指定して過去のある時点で何が真実だったのか正確な事実を返せます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/ai-companion-recall-as-of?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "ユーザーの習慣変更で古い記録を上書きしていませんか？as_ofで過去時点の事実を取得可能です。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/ai-companion-recall-as-of?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "「昔は朝型だったのに、今は夜型」というユーザーの習慣変化をエージェントにどう扱わせていますか？ 上書きすると過去の振り返りができず、両方残すと現在のリマインドが混乱します。AINS Brainなら、as_ofタイムスタンプを渡すだけで「その過去の時点で何が真実だったか」を返します。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/ai-companion-recall-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Erinnert Ihre App Nutzer noch morgens ans Tagebuch, obwohl sie längst abends schreiben? Wenn sich Gewohnheiten ändern, scheitert simple Speicherung oft. Mit AINS Brain fragen Sie Fakten gezielt per Zeitstempel ab: Aktuelles für den Alltag oder alte Stände für Retrospektiven, ohne dass frühere Daten verloren gehen. #Entwickler\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/ai-companion-recall-as-of?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Verwirren veraltete Gewohnheiten Ihren Agenten? Wenn ein Nutzer seine Routine vom Morgen auf den Abend verlegt, überschreiben naive Systeme oft die Historie oder behalten beide widersprüchlichen Aussagen aktiv. Mit AINS Brain übergeben Sie stattdessen ein as_of-Datum beim Abruf von Fakten. Für tägliche Benachrichtigungen liefert der Speicher die aktuelle Abendroutine. Stellt der Nutzer dagegen eine Frage zu einem alten Eintrag aus dem Mai, rekonstruiert die API exakt den Wissensstand von damals – inklusive Quellsatz und Zeitangaben, ganz ohne Datenmischmasch. #Softwareentwicklung\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/ai-companion-recall-as-of?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Votre agent envoie des rappels matinaux à un utilisateur qui écrit désormais le soir ? Écraser l'historique efface le passé, et tout garder confond les habitudes. Avec le paramètre as_of dans AINS Brain, votre application récupère exactement les faits réels à une date passée précise lors des bilans rétrospectifs. #Dev\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/ai-companion-recall-as-of?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Un utilisateur change d'adresse ou d'habitude en cours d'année. Comment votre application gère-t-elle les questions sur son passé sans s'emmêler les pinceaux ? Souvent, les systèmes écrasent l'ancienne donnée ou gardent deux faits contradictoires actifs en même temps. Votre agent continue alors de relancer la personne au mauvais moment. En associant les faits à des dates avec AINS Brain, vous interrogez la mémoire telle qu'elle était à un jour donné. Votre agent applique l'habitude actuelle pour les tâches du jour, tout en restituant l'état exact du passé lors d'une rétrospective.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/ai-companion-recall-as-of?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "바뀐 사용자 습관 때문에 에이전트 알림이 꼬이나요? AINS Brain의 as_of로 과거 특정 시점의 유효한 사실만 정확히 분리해 조회할 수 있습니다.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/ai-companion-recall-as-of?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "사용자가 아침 루틴을 저녁으로 바꿨는데 에이전트가 예전 기록을 덮어써서 과거 회고를 망치거나, 두 정보를 동시에 활성화해 혼란을 겪고 있나요? AINS Brain을 사용하면 시간 경과에 따른 정보 변화를 깔끔하게 관리할 수 있습니다. recall 호출 시 as_of 필드를 지정해 질문하면, 이후에 데이터가 변경되었더라도 지정한 특정 시점에 실제로 유효했던 사실만 정확하게 분리하여 반환합니다. 에이전트가 과거의 일상과 현재의 일상을 명확히 구분하게 만들어 보세요. #AINSBrain\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/ai-companion-recall-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tu agente confunde los hábitos viejos de un usuario con los nuevos? Al actualizar rutinas, sobrescribir datos borra el pasado y acumularlos crea contradicciones. Con AINS Brain puedes consultar hechos usando as_of para recuperar exactamente lo que era verdad en una fecha previa, sin mezclarlo con cambios posteriores. #DesarrolloSoftware\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/ai-companion-recall-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Seu agente confunde a rotina antiga do usuário com a atual após mudanças de hábitos? Com AINS Brain, você consulta a memória usando o parâmetro as_of para saber exatamente o que era verdade em uma data passada, sem sobrescrever o histórico nem misturar fatos antigos e novos nas respostas. #Dev\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/ai-companion-recall-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
