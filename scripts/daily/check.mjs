@@ -11,8 +11,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { words } from "../content-queue.mjs";
 import { OUR_HOSTS, OUR_PATHS, SITE, CONTENT_DIR, REPO, today } from "./config.mjs";
-import { bannedIn, languageClaimsIn, spelledNumbersIn, forCheck } from "./rules.mjs";
-import { numberTokens, loadBundle } from "./bundle.mjs";
+import { bannedIn, aiWordHits, languageClaimsIn, spelledNumbersIn, forCheck } from "./rules.mjs";
+import { numberTokens, loadProductBundle } from "./bundle.mjs";
+import { productOf } from "./products.mjs";
 import { langState, loadItems, loadState, updateItem, signature, nearDuplicate } from "./record.mjs";
 
 const URL_RE = /https?:\/\/[^\s)\]>"'`<]+/gi;
@@ -42,24 +43,47 @@ export function parseMarkdown(body) {
 }
 export const codeBlocks = (body) => parseMarkdown(body).blocks;
 const proseOf = (body) => parseMarkdown(body).prose;
-const withoutCommentLines = (code) => code.split("\n").filter((l) => !/^\s*\/\//.test(l)).map((l) => l.trimEnd()).filter(Boolean).join("\n");
+const BASH_LANGS = new Set(["bash", "sh", "shell", "console"]);
+const withoutCommentLines = (code, lang = "") => {
+  const re = BASH_LANGS.has(lang) ? /^\s*#/ : /^\s*\/\//;
+  return code.split("\n").filter((l) => !re.test(l)).map((l) => l.trimEnd()).filter(Boolean).join("\n");
+};
 export const headings = (body) => proseOf(body).split("\n").filter((l) => /^#{1,6}\s/.test(l)).map((l) => /^#+/.exec(l)[0].length);
 
 // ---------------------------------------------------------------- facts: numbers, endpoints, field names
 
+const PLACEHOLDER_ID = /^(?:ainsb_(?:test|live)_[a-z0-9_]+|trk_em_[a-z0-9_]+|req_[0-9][a-z0-9]*)$/;
+
 export function factProblems(text, bundle) {
   const out = [];
+  const apiBase = bundle.product?.apiBase ?? "";
+  if (apiBase) {
+    for (const raw of text.match(URL_RE) ?? []) {
+      let u;
+      try { u = new URL(trimUrl(raw)); } catch { continue; }
+      if (u.origin !== apiBase) continue;
+      if (u.username || u.password || u.hash) out.push(`API URL must not carry credentials or fragment: ${u.href}`);
+      if (!bundle.endpointOk(undefined, u.pathname)) out.push(`endpoint not in the API spec: ${u.pathname}`);
+      for (const [k, v] of u.searchParams) {
+        if (!bundle.fields.has(k)) out.push(`query parameter not in the API spec: ${k}`);
+        for (const n of numberTokens(v)) if (!bundle.numberOk(n)) out.push(`number not in the facts: ${n}`);
+      }
+    }
+  }
   const t = text.replace(URL_RE, " ");
   for (const n of numberTokens(t)) if (!bundle.numberOk(n)) out.push(`number not in the facts: ${n}`);
-  for (const m of t.matchAll(/(?:\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[\w{}/.:?=&-]*)|(?<![\w.])(\/(?:v\d+\/[\w{}/.:-]*|health\b|openapi\.json)))/gi)) {
+  for (const m of t.matchAll(/(?:\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[\w{}/.:?=&-]*)|(?<![\w.])(\/(?:(?:tracker\/)?v\d+\/[\w{}/.:-]*|health\b|openapi\.json)))/gi)) {
     const method = m[1]?.toUpperCase();
     const path = (m[2] ?? m[3]).split("?")[0].replace(/[.:]+$/, "");
     if (!bundle.endpointOk(method, path)) out.push(`endpoint not in the API spec: ${method ? `${method} ` : ""}${path}`);
   }
-  for (const m of t.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) if (!bundle.fields.has(m[1])) out.push(`field name not in the API spec or SDK: ${m[1]}`);
+  for (const m of t.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) {
+    if (PLACEHOLDER_ID.test(m[1])) continue;
+    if (!bundle.fields.has(m[1])) out.push(`field name not in the API spec or SDK: ${m[1]}`);
+  }
   for (const m of proseOf(t).matchAll(/`([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)(?:\(\))?`/g)) {
     for (const part of m[1].split(".")) {
-      if (/^[A-Z0-9_]+$/.test(part)) continue; // environment variable names
+      if (/^[A-Z0-9_]+$/.test(part) || PLACEHOLDER_ID.test(part)) continue; // environment variable names or documented placeholder tokens
       if (!bundle.fields.has(part) && !bundle.sdk.exports.has(part)) out.push(`name not in the API spec or SDK: ${part}`);
     }
   }
@@ -73,7 +97,8 @@ const BUILTIN_CALLS = new Set(("log error warn info table stringify parse map fi
   "values entries from isArray then catch finally all allSettled at flat flatMap sort reverse concat padStart padEnd floor ceil round min max abs " +
   "randomUUID exit assign localeCompare toLocaleString repeat substring next").split(" "));
 const BUILTIN_NEW = new Set(["Date", "Error", "Map", "Set", "URL", "AbortController", "Array", "Promise"]);
-const SHELL_OK = /^(?:\$ )?(?:npm (?:install|i)|pnpm add|yarn add|bun add) ains-brain$|^(?:\$ )?export AINS_BRAIN_API_KEY=\S+$/;
+const SHELL_OK = /^(?:\$ )?(?:npm (?:install|i)|pnpm add|yarn add|bun add) ains-brain$|^(?:\$ )?export AINS_BRAIN_API_KEY=(?:"[A-Za-z0-9_.-]+"|'[A-Za-z0-9_.-]+'|[A-Za-z0-9_.-]+)$/;
+const PM_EXPORT_OK = /^export AINS_API_KEY=(?:"[A-Za-z0-9_.-]+"|'[A-Za-z0-9_.-]+'|[A-Za-z0-9_.-]+)$/;
 
 /** The text of the first argument of a call whose "(" is at index i (balanced brackets; strings skipped). */
 function firstArg(code, i) {
@@ -106,7 +131,175 @@ function objectKeys(lit) {
   return keys;
 }
 
+const CURL_BOOL_FLAGS = new Set(["-s", "-S", "-i", "-v", "-f", "-sS", "-fsS", "-sf", "--silent", "--show-error", "--include", "--fail"]);
+const HTTP_METHOD_RE = /^(?:GET|POST|PUT|PATCH|DELETE)$/;
+const MCP_JSON_KEYS = [
+  "mcpServers", "tracker", "type", "url", "headers", "Authorization",
+  "AINS-Actor", "AINS-Actor-Kind", "AINS-Session", "AINS-Workspace",
+  "jsonrpc", "id", "method", "params", "name", "arguments", "result", "content", "text", "isError", "assigned", "ok",
+  "uri", "contents", "handoff_note", "mimeType", "protocolVersion", "capabilities", "clientInfo", "serverInfo",
+  "tools", "resources", "resourceTemplates", "uriTemplate",
+];
+
+function checkJsonKeys(val, allowed, out, label) {
+  if (Array.isArray(val)) { for (const x of val) checkJsonKeys(x, allowed, out, label); return; }
+  if (!val || typeof val !== "object") return;
+  for (const [k, v] of Object.entries(val)) {
+    if (!allowed.has(k)) out.push(`${label}: field not in the API spec: ${k}`);
+    checkJsonKeys(v, allowed, out, label);
+  }
+}
+
+/** Splits one shell command into tokens while refusing chaining, pipes, redirects, backticks, unquoted backslashes and arbitrary subshells. */
+function tokenizeShell(cmd) {
+  const tokens = [];
+  let cur = "", inTok = false, quote = null;
+  for (let i = 0; i < cmd.length; i++) {
+    const c = cmd[i];
+    if (quote === "'") {
+      if (c === "'") quote = null;
+      else cur += c;
+      continue;
+    }
+    if (quote === '"') {
+      if (c === "\\" && i + 1 < cmd.length) {
+        const next = cmd[i + 1];
+        if ('"\\$`'.includes(next)) { cur += next; i++; continue; }
+        cur += c; continue;
+      }
+      if (c === "`") return { error: "backtick subshell not allowed" };
+      if (c === "$" && cmd[i + 1] === "(") {
+        if (cmd.slice(i, i + 10) === "$(uuidgen)") { cur += "$(uuidgen)"; i += 9; continue; }
+        return { error: "subshell expansion not allowed" };
+      }
+      if (c === '"') quote = null;
+      else cur += c;
+      continue;
+    }
+    if (/\s/.test(c)) { if (inTok) { tokens.push(cur); cur = ""; inTok = false; } continue; }
+    if (c === "'" || c === '"') { quote = c; inTok = true; continue; }
+    if (c === "\\") return { error: "unquoted backslash not allowed" };
+    if (";|&<>`".includes(c)) return { error: `shell operator not allowed: ${c}` };
+    if (c === "$" && cmd[i + 1] === "(") {
+      if (cmd.slice(i, i + 10) === "$(uuidgen)") { cur += "$(uuidgen)"; inTok = true; i += 9; continue; }
+      return { error: "subshell expansion not allowed" };
+    }
+    cur += c; inTok = true;
+  }
+  if (quote) return { error: "unclosed quote in shell command" };
+  if (inTok) tokens.push(cur);
+  return { tokens };
+}
+
+function joinShellCommands(code) {
+  const cmds = [];
+  let acc = "";
+  for (const raw of code.split("\n")) {
+    const line = raw.trim();
+    if (!line) { if (acc.trim()) { cmds.push(acc.trim()); acc = ""; } continue; }
+    if (!acc && line.startsWith("#")) continue;
+    if (/(?<!\\)(?:\\\\)*\\$/.test(line)) { acc += `${line.slice(0, -1).trim()} `; continue; }
+    cmds.push(`${acc}${line}`.trim());
+    acc = "";
+  }
+  if (acc.trim()) cmds.push(acc.trim());
+  return cmds;
+}
+
+function restHttpCodeProblems(body, bundle, { requireSample = false } = {}) {
+  const out = [];
+  const blocks = codeBlocks(body);
+  const apiBase = bundle.product?.apiBase ?? "";
+  const allowedKeys = new Set([...(bundle.jsonKeys ?? bundle.fields), ...MCP_JSON_KEYS]);
+  let samples = 0;
+
+  for (const b of blocks) {
+    if (b.char === "~") out.push("code fence with ~~~: use ```");
+    if (b.char === "indent") { out.push("indented code block: use a ``` fence"); continue; }
+    if (!b.closed) out.push("code fence never closed");
+    if (b.lang === "json") {
+      try {
+        const parsed = JSON.parse(b.code);
+        checkJsonKeys(parsed, allowedKeys, out, "json block");
+      } catch {
+        out.push("json block is not valid JSON");
+      }
+      continue;
+    }
+    if (!BASH_LANGS.has(b.lang)) {
+      out.push(`code block language not checked, so not allowed: "${b.lang || "none"}" (use bash or json)`);
+      continue;
+    }
+    for (const rawCmd of joinShellCommands(b.code)) {
+      const cmd = rawCmd.replace(/^\$\s+/, "");
+      if (PM_EXPORT_OK.test(cmd)) continue;
+      if (!/^curl(?:\s|$)/.test(cmd)) { out.push(`shell line not allowed: ${cmd}`); continue; }
+      const parsed = tokenizeShell(cmd);
+      if (parsed.error) { out.push(`shell command refused: ${parsed.error}`); continue; }
+      const toks = parsed.tokens;
+      let explicitMethod = null, data = null, urlTok = null, bad = false;
+      for (let i = 1; i < toks.length; i++) {
+        const tok = toks[i];
+        if (tok === "-X" || tok === "--request") {
+          const next = (toks[++i] ?? "").toUpperCase();
+          if (!HTTP_METHOD_RE.test(next)) { out.push(`curl -X invalid HTTP method: ${next || "(missing)"}`); bad = true; }
+          else explicitMethod = next;
+          continue;
+        }
+        if (tok === "-H" || tok === "--header") { if (i + 1 >= toks.length) { out.push("curl -H missing header"); bad = true; } else i++; continue; }
+        if (tok === "-d" || tok === "--data" || tok === "--data-raw") {
+          if (i + 1 >= toks.length) { out.push("curl -d missing body"); bad = true; }
+          else if (data !== null) { out.push("curl may pass at most one -d body"); bad = true; i++; }
+          else data = toks[++i];
+          continue;
+        }
+        if (CURL_BOOL_FLAGS.has(tok)) continue;
+        if (tok.startsWith("-")) { out.push(`curl option not allowed: ${tok}`); bad = true; continue; }
+        if (urlTok) { out.push(`unexpected extra curl argument: ${tok}`); bad = true; continue; }
+        urlTok = tok;
+      }
+      if (bad) continue;
+      const method = explicitMethod || (data !== null ? "POST" : "GET");
+      if (!urlTok) { out.push("curl command has no URL"); continue; }
+      let u;
+      try { u = new URL(urlTok); } catch { out.push(`curl URL not understood: ${urlTok}`); continue; }
+      if (u.protocol !== "https:" || (apiBase && u.origin !== apiBase)) {
+        out.push(`curl URL must target ${apiBase || "our API"}: ${urlTok}`);
+        continue;
+      }
+      if (u.username || u.password || u.hash) {
+        out.push(`curl URL must not carry credentials or fragment: ${urlTok}`);
+        continue;
+      }
+      if (!bundle.endpointOk(method, u.pathname)) {
+        out.push(`endpoint not in the API spec: ${method} ${u.pathname}`);
+        continue;
+      }
+      for (const [k, v] of u.searchParams) {
+        if (!bundle.fields.has(k)) out.push(`curl query parameter not in the API spec: ${k}`);
+        for (const n of numberTokens(v)) if (!bundle.numberOk(n)) out.push(`curl query number not in the facts: ${n}`);
+      }
+      samples++;
+      if (data !== null) {
+        try {
+          const parsedBody = JSON.parse(data);
+          if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+            out.push("curl body must be a JSON object");
+          } else {
+            checkJsonKeys(parsedBody, allowedKeys, out, "curl body");
+          }
+        } catch {
+          out.push("curl body is not valid JSON");
+        }
+      }
+    }
+  }
+  if (requireSample && samples === 0) out.push("no curl code sample calling the API");
+  return [...new Set(out)];
+}
+
 export function codeProblems(body, bundle, { requireSample = false } = {}) {
+  if (bundle.codeMode === "rest-http") return restHttpCodeProblems(body, bundle, { requireSample });
   const out = [];
   const { sdk } = bundle;
   const blocks = codeBlocks(body);
@@ -190,7 +383,7 @@ export function structureProblems(body, source) {
   if (a.join() !== b.join()) out.push(`headings differ from the source (${a.length} in the source, ${b.length} here)`);
   const ca = codeBlocks(source.body), cb = codeBlocks(body);
   if (ca.length !== cb.length) out.push(`code blocks differ from the source (${ca.length} in the source, ${cb.length} here)`);
-  else ca.forEach((c, i) => { if (c.lang !== cb[i].lang || withoutCommentLines(c.code) !== withoutCommentLines(cb[i].code)) out.push(`code block ${i + 1} differs from the source`); });
+  else ca.forEach((c, i) => { if (c.lang !== cb[i].lang || withoutCommentLines(c.code, c.lang) !== withoutCommentLines(cb[i].code, cb[i].lang)) out.push(`code block ${i + 1} differs from the source`); });
   return out;
 }
 
@@ -205,13 +398,14 @@ export function checkItem(item, { bundle, languageState, source, titles }) {
   item = { ...item, body };
   if (source) source = { ...source, body: forCheck(source.body) };
   const text = forCheck(`${m.title ?? ""}\n${m.description ?? ""}\n${item.body}`);
+  const product = bundle.product ?? productOf(m.product);
   const fm = [];
   if (!m.title) fm.push("title is empty");
   if (m.title && titles?.has(m.title)) fm.push("title already used by an earlier item in this language");
   if (!m.description) fm.push("description is empty");
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(m.slug ?? "")) fm.push("slug must be lowercase words joined by hyphens");
   put("front_matter", fm);
-  put("banned", bannedIn(text).map((w) => `banned word: ${w}`));
+  put("banned", bannedIn(text, { lang: item.lang, product }).map((w) => `banned word: ${w}`));
   put("language_claims", languageClaimsIn(text).map((w) => `language claim: ${w}`));
   put("facts", [...factProblems(text, bundle), ...spelledNumbersIn(text, item.lang).map((w) => `number spelled out (write digits, so it can be checked): ${w}`)]);
   put("code", codeProblems(item.body, bundle, { requireSample: item.lang === "en" }));
@@ -228,7 +422,7 @@ export function checkItem(item, { bundle, languageState, source, titles }) {
     put("back_translation", !bt ? ["not decided yet"] : bt.checked && bt.pass === false ? [`meaning did not match the source (score ${bt.score})`] : bt.required && !bt.checked ? ["required, not done yet"] : []);
   }
   const st = langState(languageState, item.lang);
-  put("gate", st === "passed" ? [] : [`language gate: ${item.lang} is ${st} (it needs a passed production check)`]);
+  put("gate", product.requireLanguageGate === false || st === "passed" ? [] : [`language gate: ${item.lang} is ${st} (it needs a passed production check)`]);
   return { pass: Object.values(results).every((r) => r === "pass"), results, reasons };
 }
 
@@ -243,9 +437,11 @@ export const LIMITS = {
 /** Every check on one social post; `core` (the writer's words, no link or label) is what the near-duplicate guard compares. */
 export function checkSocial({ channel, lang, text, core, url }, { bundle, record = [], languageState }) {
   const reasons = [];
+  const product = bundle.product ?? productOf();
   text = forCheck(text);
   for (const w of spelledNumbersIn(text, lang)) reasons.push(`number spelled out: ${w}`);
-  for (const w of bannedIn(text)) reasons.push(`banned word: ${w}`);
+  for (const w of bannedIn(text, { lang, product, checkAIWord: false })) reasons.push(`banned word: ${w}`);
+  if (product.forbidAIWord) for (const w of aiWordHits(forCheck(core ?? text), lang)) reasons.push(`banned word: ${w}`);
   for (const w of languageClaimsIn(text)) reasons.push(`language claim: ${w}`);
   for (const p of factProblems(text, bundle)) reasons.push(p);
   for (const p of linkProblems(text)) reasons.push(p);
@@ -253,7 +449,7 @@ export function checkSocial({ channel, lang, text, core, url }, { bundle, record
   if (LIMITS[channel] && !LIMITS[channel](text)) reasons.push(`too long for ${channel}`);
   const sig = signature(core ?? text);
   if (nearDuplicate(sig, record)) reasons.push("near-duplicate of an earlier post");
-  if (langState(languageState, lang) !== "passed") reasons.push(`language gate: ${lang} is ${langState(languageState, lang)}`);
+  if (product.requireLanguageGate !== false && langState(languageState, lang) !== "passed") reasons.push(`language gate: ${lang} is ${langState(languageState, lang)}`);
   return { pass: reasons.length === 0, reasons, sig };
 }
 
@@ -261,14 +457,23 @@ export function checkSocial({ channel, lang, text, core, url }, { bundle, record
 export const titlesBefore = (all, it) => new Set(all.filter((x) => x.lang === it.lang && x.date !== it.date).map((x) => x.meta.title));
 
 /** Re-checks one day's items against the current language state and stores the results. */
-export function checkDay({ contentDir, date, bundle, dryRun = false, log = () => {} }) {
+export function checkDay({ contentDir, date, bundle, bundleFor, dryRun = false, log = () => {} }) {
   const state = loadState(contentDir);
   const items = loadItems(join(contentDir, "daily")).filter((i) => i.date === date);
   const en = items.find((i) => i.lang === "en");
   const out = [];
   const all = loadItems(join(contentDir, "daily"));
+  const cache = new Map();
+  const resolveBundle = (prodId) => {
+    const id = prodId || "brain";
+    if (bundle && (bundle.product?.id ?? "brain") === id) return bundle;
+    if (bundleFor) return bundleFor(id);
+    if (!cache.has(id)) cache.set(id, loadProductBundle(REPO, id));
+    return cache.get(id);
+  };
   for (const it of items) {
-    const c = checkItem(it, { bundle, languageState: state, source: en, titles: titlesBefore(all, it) });
+    const b = resolveBundle(it.meta.product);
+    const c = checkItem(it, { bundle: b, languageState: state, source: en, titles: titlesBefore(all, it) });
     out.push({ lang: it.lang, ...c });
     log(`${c.pass ? "ok  " : "HELD"} ${date} ${it.lang}${c.pass ? "" : `\n  - ${c.reasons.join("\n  - ")}`}`);
     if (!dryRun) updateItem(it, { checks: c, publish: c.pass });
@@ -280,5 +485,5 @@ export function checkDay({ contentDir, date, bundle, dryRun = false, log = () =>
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const date = process.argv[2] || process.env.TODAY || today();
   const contentDir = process.env.CONTENT_DIR || CONTENT_DIR;
-  checkDay({ contentDir, date, bundle: loadBundle(REPO), dryRun: process.env.DRY_RUN === "1", log: (s) => console.log(s) });
+  checkDay({ contentDir, date, dryRun: process.env.DRY_RUN === "1", log: (s) => console.log(s) });
 }

@@ -1,6 +1,7 @@
 // Hatena Blog AtomPub: POST an Atom entry to https://blog.hatena.ne.jp/<id>/<blog>/atom/entry with Basic auth
 // (Hatena ID and the blog's API key). The blog's editing mode should be Markdown. No canonical field.
 import { call } from "./http.mjs";
+import { productOf } from "../products.mjs";
 import { needs, secretFor, articleBody, cacheOf } from "./base.mjs";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -25,11 +26,12 @@ export default {
   },
   async post(ctx) {
     const c = conn(ctx);
+    const category = productOf(ctx.item.meta.product).tags.hatena?.[0] ?? "API";
     const xml = `<?xml version="1.0" encoding="utf-8"?>
 <entry xmlns="http://www.w3.org/2005/Atom" xmlns:app="http://www.w3.org/2007/app">
   <title>${esc(ctx.item.meta.title)}</title>
   <content type="text/x-markdown">${esc(articleBody(ctx))}</content>
-  <category term="AI" />
+  <category term="${esc(category)}" />
   <app:control><app:draft>no</app:draft></app:control>
 </entry>`;
     const r = await call(ctx.fetch, c.url, { method: "POST", headers: { ...c.headers, "content-type": "application/atom+xml; charset=utf-8" }, body: xml }, c.hidden);

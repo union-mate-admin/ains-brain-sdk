@@ -4,18 +4,42 @@ import { BANNED } from "../content-queue.mjs";
 
 /** A whole word in any script: not glued to another letter or digit on either side. */
 const w = (src) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, "iu");
+/** An ASCII-bounded Latin word: also matches next to Japanese/CJK/Korean characters (matching console/site/scripts/words.mjs \b). */
+const aw = (src) => new RegExp(`(?<![A-Za-z0-9])(?:${src})(?![A-Za-z0-9])`, "iu");
 /** A substring (for scripts without spaces, and for stems). */
 const s = (src) => new RegExp(src, "iu");
 
+const FRENCH_PROMPT_RULE = w("invites?");
+
 /** The word rule ("model", "prompt") and names of suppliers, engines and tests, in each language. */
-export const WORD_RULE = [
+export const WORD_RULE_CORE = [
   ...BANNED.filter((re) => !/multilingual|non-english|any language|every language|japanese/.test(re.source)),
   s("モデル"), s("プロンプト"), s("模型"), s("提示词"), s("提示"), s("모델"), s("프롬프트"),
-  s("modelo"), s("modell"), s("mod[eè]le"), w("invites?"), w("indicaç(?:ão|ões)"),
+  s("modelo"), s("modell"), s("mod[eè]le"), w("indicaç(?:ão|ões)"),
   s("ベンチマーク"), s("基准测试"), s("评测"), s("벤치마크"), s("エンジン"), s("引擎"), s("엔진"), w("motor(?:es)?"), w("moteurs?"),
-  s("グーグル"), s("ジェミニ"), s("谷歌"), s("구글"), s("제미나이"), s("チャットGPT"), s("オープンAI"), s("クロード"), s("클로드"),
+  s("グーグル"), s("ジェミニ"), s("ジェミナイ"), s("ジーピーティー"), s("オープンエーアイ"), s("アンソロピック"), s("アンスロピック"),
+  s("ファイアベース"), s("ファイヤーベース"),
+  s("谷歌"), s("구글"), s("제미나이"), s("チャットGPT"), s("オープンAI"), s("クロード"), s("클로드"),
   s("大規模言語"), s("大语言"), s("大型语言"), s("대규모 언어"),
 ];
+export const WORD_RULE = [...WORD_RULE_CORE, FRENCH_PROMPT_RULE];
+
+/** Underlying engine / implementation names and console site word-rule terms (site/scripts/words.mjs) that must never
+ *  appear in buyer-facing Project Mate articles, in English or Japanese. Latin terms use ASCII boundaries (`aw`) so
+ *  katakana/kanji directly adjacent (e.g. `Giteaベース`, `graph表示`) are still caught. */
+export const PROJECT_MATE_EXTRA_RULE = [
+  aw("gitea"), aw("forgejo"), aw("sqlite"), aw("litestream"),
+  aw("scores?"), aw("scoring"), aw("scored"), aw("layers?"), aw("graphs?"), aw("embeddings?"), aw("vectors?"),
+  aw("revolut"), aw("firestore"), aw("cloud[\\s-]run"),
+  s("埋め込み"), s("エンベディング"), s("グラフ"), s("(?<!プ)レイヤー?"),
+  s("スコア"), s("採点"), s("得点"), s("ベクトル"), s("ベクター"),
+  s("ファイアストア"), s("ファイヤーストア"), s("レボリュート"), s("クラウドラン"), s("クラウド・ラン"),
+];
+
+const NO_AI_CASE_SENSITIVE = [/(?<![A-Za-z0-9])(?:AI|A\.I\.)(?![A-Za-z0-9])/u, s("人工知能")];
+const NO_AI_CASE_INSENSITIVE = [aw("ai"), aw("a\\.i\\.")];
+/** Exact lowercase hosts of ours (no wildcard subdomains, no case-insensitive match) that legitimately contain "ai-no-te". */
+const OUR_DOMAIN_RE = /(?<![A-Za-z0-9.-])(?:(?:dev-brain|projects)\.)?ai-no-te\.io(?![A-Za-z0-9-])/g;
 
 /** Superlatives, in each language. */
 export const SUPERLATIVES = [
@@ -68,8 +92,28 @@ export const SPELLED = {
 export const forCheck = (text) => String(text).normalize("NFKC").replace(/\p{Cf}/gu, "");
 
 const hits = (list, text) => list.filter((re) => re.test(text)).map((re) => text.match(re)[0]);
-export const bannedIn = (text) => { const t = forCheck(text); return [...new Set([...hits(WORD_RULE, t), ...hits(SUPERLATIVES, t)])]; };
+
+/** Matches of "AI" / "A.I." / "人工知能" in buyer-facing copy, ignoring our exact lowercase ai-no-te.io hosts.
+ *  Case-insensitive "ai" runs on non-French languages (en, ja, etc.); French keeps case-sensitive "AI" to avoid "j'ai". */
+export function aiWordHits(text, lang) {
+  const t = forCheck(text).replace(OUR_DOMAIN_RE, " ");
+  const list = lang === "fr" ? NO_AI_CASE_SENSITIVE : [...NO_AI_CASE_SENSITIVE, ...NO_AI_CASE_INSENSITIVE];
+  return [...new Set(hits(list, t))];
+}
+
+export function bannedIn(text, { lang, product, checkAIWord = true } = {}) {
+  const t = forCheck(text);
+  const words = product?.allowEnglishInvite && lang !== "fr" ? WORD_RULE_CORE : WORD_RULE;
+  const out = [...hits(words, t), ...hits(SUPERLATIVES, t)];
+  if (product?.forbidAIWord) {
+    out.push(...hits(PROJECT_MATE_EXTRA_RULE, t));
+    if (checkAIWord) out.push(...aiWordHits(t, lang));
+  }
+  return [...new Set(out)];
+}
 export const languageClaimsIn = (text) => [...new Set(hits(LANGUAGE_CLAIMS, forCheck(text)))];
 export const spelledNumbersIn = (text, lang) => [...new Set(hits(SPELLED[lang] ?? [], forCheck(text)))];
 /** The banned words, for the writer's instructions (it is told to avoid them; the checks decide). */
 export const BANNED_EXAMPLES = "model, prompt, モデル, プロンプト, 模型, 提示词, 提示, 모델, 프롬프트, modelo, Modell, Prompt, modèle, invite, benchmark, engine, LLM, any company or product name other than AINS Brain, and superlatives (best, fastest, leading, perfect, 最高, 最好, 최고, el mejor, der beste, le meilleur...)";
+export const PROJECT_MATE_BANNED_EXAMPLES = "AI, A.I., 人工知能, 生成AI, AIエージェント, model, prompt, モデル, プロンプト, benchmark, engine, LLM, score, layer, graph, embedding, vector, 埋め込み (use 組み込み or アプリ内ボード instead), グラフ (use 依存関係マップ instead), レイヤー, スコア, ベクトル, Gitea, Forgejo, SQLite, Litestream, any company, vendor or product name other than Project Mate, and superlatives (best, fastest, leading, perfect, 最高, 最速, 完璧...)";
+export const bannedExamplesFor = (product) => (product?.forbidAIWord ? PROJECT_MATE_BANNED_EXAMPLES : BANNED_EXAMPLES);

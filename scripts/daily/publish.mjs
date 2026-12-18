@@ -15,7 +15,7 @@ import { join, resolve } from "node:path";
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { MATRIX, PASTE, AI_LABEL, DISCLOSURE, READ_MORE, pageUrl, addDays, isoWeek, today, REPO, CONTENT_DIR } from "./config.mjs";
-import { loadBundle } from "./bundle.mjs";
+import { loadProductBundle } from "./bundle.mjs";
 import { checkItem, checkSocial, titlesBefore } from "./check.mjs";
 import { loadItems, loadState, langState, updateItem, readJSON, loadHashes, writeIfChanged } from "./record.mjs";
 import { CHANNELS } from "./channels/index.mjs";
@@ -38,13 +38,25 @@ export function capAllows({ items, channel, lang, date }) {
   return { ok: true };
 }
 
+function makeBundleResolver(bundle, bundleFor) {
+  const cache = new Map();
+  return (it) => {
+    const id = it?.meta?.product || "brain";
+    if (bundle && (bundle.product?.id ?? "brain") === id) return bundle;
+    if (bundleFor) return bundleFor(id);
+    if (!cache.has(id)) cache.set(id, loadProductBundle(REPO, id));
+    return cache.get(id);
+  };
+}
+
 /** Whether one channel may post one language's item today, and what it would post; { skip } says why not. */
-function due({ ch, lang, todays, items, en, env, bundle, state, social, hashes, date, ownMarker = false }) {
+function due({ ch, lang, todays, items, en, env, resolveBundle, state, social, hashes, date, ownMarker = false }) {
   const it = todays.find((i) => i.lang === lang);
   if (!it) return { skip: "no item today" };
   const on = ch.enabled(env, lang);
   if (on !== true) return { skip: `off: ${on}` };
-  const c = checkItem(it, { bundle, languageState: state, source: en, titles: titlesBefore(items, it) });
+  const itemBundle = resolveBundle(it);
+  const c = checkItem(it, { bundle: itemBundle, languageState: state, source: en, titles: titlesBefore(items, it) });
   if (!c.pass) return { skip: `checks failed: ${Object.entries(c.results).filter(([, v]) => v === "fail").map(([k]) => (k === "gate" ? `gate (language ${langState(state, lang)})` : k)).join(", ")}` };
   const rec = it.meta.published?.[ch.id];
   if (rec?.url) return { skip: `already posted: ${rec.url}` };
@@ -56,7 +68,7 @@ function due({ ch, lang, todays, items, en, env, bundle, state, social, hashes, 
     const p = social[`${ch.id}:${lang}`];
     if (!p?.ok) return { skip: p ? `post refused: ${p.reasons.join("; ")}` : "no post written" };
     const others = hashes.posts.filter((h) => !(h.key === `${ch.id}:${lang}` && h.date === date));
-    const sc = checkSocial({ channel: ch.id, lang, text: p.text, core: p.text.split("\n\n")[0], url }, { bundle, record: others, languageState: state });
+    const sc = checkSocial({ channel: ch.id, lang, text: p.text, core: p.text.split("\n\n")[0], url }, { bundle: itemBundle, record: others, languageState: state });
     if (!sc.pass) return { skip: `post refused: ${sc.reasons.join("; ")}` };
     text = p.text;
   }
@@ -72,13 +84,14 @@ function load(contentDir, date) {
 /** Channels that cannot list the account's own posts (X, LinkedIn) post only under a marker committed first:
  *  published.<channel> = { pending: true, at, run }. The workflow commits the markers, then publishes with the same
  *  RUN_ID; a marker from another run blocks the post until a person checks the channel. */
-export async function markIntents({ contentDir, date, env = process.env, bundle, runId, dryRun = false, log = () => {}, channels = CHANNELS }) {
+export async function markIntents({ contentDir, date, env = process.env, bundle, bundleFor, runId, dryRun = false, log = () => {}, channels = CHANNELS }) {
   if (!runId) throw new Error("RUN_ID is not set: markers need the run's id");
   const d = load(contentDir, date);
+  const resolveBundle = makeBundleResolver(bundle, bundleFor);
   const marked = [];
   for (const ch of channels.filter((c) => !c.find)) {
     for (const lang of Object.keys(MATRIX[ch.id] ?? {})) {
-      const x = due({ ch, lang, ...d, env, bundle, date });
+      const x = due({ ch, lang, ...d, env, resolveBundle, date });
       if (x.skip) { log(`skip ${ch.id}:${lang}: ${x.skip}`); continue; }
       marked.push({ channel: ch.id, lang });
       if (dryRun) { log(`Dry run: would mark ${ch.id}:${lang} as being posted.`); continue; }
@@ -89,8 +102,9 @@ export async function markIntents({ contentDir, date, env = process.env, bundle,
   return { marked };
 }
 
-export async function publishDay({ contentDir, date, env = process.env, fetch = globalThis.fetch, dryRun = false, log = () => {}, bundle, channels = CHANNELS, runId = "" }) {
+export async function publishDay({ contentDir, date, env = process.env, fetch = globalThis.fetch, dryRun = false, log = () => {}, bundle, bundleFor, channels = CHANNELS, runId = "" }) {
   const d = load(contentDir, date);
+  const resolveBundle = makeBundleResolver(bundle, bundleFor);
   const hidden = secretValues(env);
   const r = { posted: [], skipped: [], errors: [], wouldPost: [] };
   const skip = (channel, lang, reason) => { r.skipped.push({ channel, lang, reason }); log(`skip ${channel}:${lang}: ${reason}`); };
@@ -118,8 +132,8 @@ export async function publishDay({ contentDir, date, env = process.env, fetch = 
       const it0 = d.todays.find((i) => i.lang === lang);
       const rec = it0?.meta.published?.[ch.id];
       const ownMarker = Boolean(!ch.find && rec?.pending && runId && rec.run === runId);
-      if (!ch.find && !ownMarker && !rec && !dryRun) { const x0 = due({ ch, lang, ...d, env, bundle, date }); skip(ch.id, lang, x0.skip ?? "needs a committed marker first (publish.mjs intent), so a lost record can never post it twice"); continue; }
-      const x = due({ ch, lang, ...d, env, bundle, date, ownMarker });
+      if (!ch.find && !ownMarker && !rec && !dryRun) { const x0 = due({ ch, lang, ...d, env, resolveBundle, date }); skip(ch.id, lang, x0.skip ?? "needs a committed marker first (publish.mjs intent), so a lost record can never post it twice"); continue; }
+      const x = due({ ch, lang, ...d, env, resolveBundle, date, ownMarker });
       if (x.skip) { skip(ch.id, lang, x.skip); continue; }
       if (dryRun) { r.wouldPost.push({ channel: ch.id, lang, url: x.url }); log(`Dry run: would post ${date} ${lang} to ${ch.id} (${x.url}), unless the channel already has it.`); continue; }
       const ctx = { item: x.it, lang, url: x.url, text: x.text, env, fetch, date, cache: cache(ch.id, lang) };
@@ -144,19 +158,20 @@ export async function publishDay({ contentDir, date, env = process.env, fetch = 
 
 /** The weekly paste pack: for each channel with no API, the newest item of this ISO week whose checks and language gate
  *  pass, with its AI label, for a person to post by hand. */
-export async function pastePack({ contentDir, date, dryRun = false, log = () => {}, bundle = loadBundle(REPO) }) {
+export async function pastePack({ contentDir, date, dryRun = false, log = () => {}, bundle, bundleFor }) {
   const week = isoWeek(date);
   const file = join(contentDir, "paste-pack", `${week}.md`);
   const state = loadState(contentDir);
-  const items = loadItems(join(contentDir, "daily")).filter((i) => isoWeek(i.date) === week && i.date <= date);
+  const resolveBundle = makeBundleResolver(bundle, bundleFor);
+  const everything = loadItems(join(contentDir, "daily"));
+  const items = everything.filter((i) => isoWeek(i.date) === week && i.date <= date);
   const parts = [`# Paste pack ${week}`, "", "For a person to post by hand: one item a week per channel. Paste the title and the text as they are; the AI label stays at the top.", ""];
   for (const [channel, lang] of Object.entries(PASTE)) {
     const name = { juejin: "Juejin", csdn: "CSDN", velog: "Velog" }[channel];
     parts.push(`## ${name} (${lang})`, "");
     if (langState(state, lang) !== "passed") { parts.push(`Nothing this week: the language gate for ${lang} is ${langState(state, lang)}.`, ""); continue; }
-    const en = (d) => loadItems(join(contentDir, "daily")).find((i) => i.date === d && i.lang === "en");
-    const everything = loadItems(join(contentDir, "daily"));
-    const pick = items.filter((i) => i.lang === lang && checkItem(i, { bundle, languageState: state, source: en(i.date), titles: titlesBefore(everything, i) }).pass).at(-1);
+    const en = (d) => everything.find((i) => i.date === d && i.lang === "en");
+    const pick = items.filter((i) => i.lang === lang && checkItem(i, { bundle: resolveBundle(i), languageState: state, source: en(i.date), titles: titlesBefore(everything, i) }).pass).at(-1);
     if (!pick) { parts.push("Nothing this week: no item in this language passed every check.", ""); continue; }
     const url = pageUrl(lang, pick.meta.slug);
     parts.push(`Title: ${pick.meta.title}`, "", "~~~~markdown", `> ${AI_LABEL[lang]}`, "", `*${DISCLOSURE[lang]}*`, "", pick.body.trim(), "", `${READ_MORE[lang]}: ${url}?ref=${channel}`, "~~~~", "");
@@ -177,9 +192,9 @@ async function main() {
   const log = (s) => { const t = redact(s, hidden); console.log(t); if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${t}\n`, { flag: "a" }); };
   const runId = process.env.RUN_ID || "";
   if (cmd === "pastepack") { await pastePack({ contentDir, date, dryRun, log }); return; }
-  if (cmd === "intent") { await markIntents({ contentDir, date, dryRun, log, bundle: loadBundle(REPO), runId: runId || (dryRun ? "dry-run" : "") }); return; }
+  if (cmd === "intent") { await markIntents({ contentDir, date, dryRun, log, runId: runId || (dryRun ? "dry-run" : "") }); return; }
   if (cmd) { console.error("usage: publish.mjs [intent | pastepack]"); process.exit(2); }
-  const r = await publishDay({ contentDir, date, dryRun, log, bundle: loadBundle(REPO), runId });
+  const r = await publishDay({ contentDir, date, dryRun, log, runId });
   if (r.errors.length) { log(`${r.errors.length} channel posts failed (above); the others went out.`); process.exitCode = 1; }
 }
 

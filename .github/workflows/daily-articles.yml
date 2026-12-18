@@ -27,6 +27,11 @@ on:
         description: "Dry run: show what would be written and posted; call, post and change nothing"
         type: boolean
         default: true
+      product:
+        description: "Product to write (auto rotates Brain and Project Mate by day of week)"
+        type: choice
+        options: [auto, brain, project-mate]
+        default: auto
 
 permissions:
   contents: write
@@ -79,6 +84,7 @@ jobs:
         if: env.DRY_RUN == '1' || env.CAN_COMMIT == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DAILY_PRODUCT: ${{ github.event_name == 'workflow_dispatch' && inputs.product || 'auto' }}
           DAILY_WRITER_MODEL: ${{ vars.DAILY_WRITER_MODEL }}
           DAILY_WRITER_THINKING_LEVEL: ${{ vars.DAILY_WRITER_THINKING_LEVEL }}
           DAILY_PRICE_IN_PER_M: ${{ vars.DAILY_PRICE_IN_PER_M }}

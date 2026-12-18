@@ -1,0 +1,261 @@
+{
+  "about": "Project Mate daily article topic bank: one topic per Project Mate day, never repeating within 60 days. Every endpoint, MCP tool and fact ref is checked against content/products/project-mate/facts/.",
+  "topics": [
+    {
+      "id": "pm-first-board-sandbox",
+      "use_case": "getting-started",
+      "label": "Agent task board quickstart",
+      "angle_title": "Create a shared board in a free 24-hour sandbox",
+      "angle": "Create a project and first items with a free test key, list items by status, and verify workspace isolation before touching a live balance.",
+      "endpoints": ["POST /tracker/v1/projects", "POST /tracker/v1/items", "GET /tracker/v1/items"],
+      "facts": ["product#", "product#sandbox", "product#projects", "product#items", "limits#sandbox"]
+    },
+    {
+      "id": "pm-assign-next-no-double-work",
+      "use_case": "coding-agents",
+      "label": "Parallel coding agents",
+      "angle_title": "Stop two agents from claiming the same backlog item",
+      "angle": "Use POST /tracker/v1/items/assign-next so concurrent workers each get one exclusive item, with 204 when the queue is empty and the double-assignment guarantee.",
+      "endpoints": ["POST /tracker/v1/items/assign-next", "GET /tracker/v1/items"],
+      "facts": ["product#", "product#assignment", "product#leases", "prices#trk_write", "prices#trk_read"]
+    },
+    {
+      "id": "pm-leases-and-renew",
+      "use_case": "coding-agents",
+      "label": "Long-running build agents",
+      "angle_title": "Hold tasks with leases and renew while an agent works",
+      "angle": "Configure lease_seconds up to 86400 seconds, rely on automatic renewal during edits, and call POST /tracker/v1/items/{id}/assign/renew during quiet thinking steps.",
+      "endpoints": ["POST /tracker/v1/items/assign-next", "POST /tracker/v1/items/{id}/assign/renew"],
+      "facts": ["product#", "product#leases", "limits#lease", "openapi#/tracker/v1/items/{id}/assign/renew"]
+    },
+    {
+      "id": "pm-stale-leases-and-grace",
+      "use_case": "ops-team",
+      "label": "Crash-resilient worker pools",
+      "angle_title": "Recover tasks from slow or crashed agents with grace periods",
+      "angle": "Understand how an unrenewed lease turns stale, why assign-next waits through the 300-second grace window so slow agents can revive it, and how expired holds re-enter the queue.",
+      "endpoints": ["POST /tracker/v1/items/assign-next", "POST /tracker/v1/items/{id}/assign/renew", "GET /tracker/v1/items/{id}/history"],
+      "facts": ["product#", "product#stale_grace", "product#leases", "limits#lease"]
+    },
+    {
+      "id": "pm-handoff-notes",
+      "use_case": "content-pipeline",
+      "label": "Multi-stage agent handoffs",
+      "angle_title": "Pass context between agents with hand-off notes",
+      "angle": "Leave a structured hand-off note up to 2,000 characters before releasing an item so the next agent receives the handoff object straight inside assign-next.",
+      "endpoints": ["PATCH /tracker/v1/items/{id}/assign", "DELETE /tracker/v1/items/{id}/assign", "POST /tracker/v1/items/assign-next"],
+      "facts": ["product#", "product#handoff", "product#statuses", "limits#identifiers"]
+    },
+    {
+      "id": "pm-expected-version-409",
+      "use_case": "coding-agents",
+      "label": "Concurrent board writers",
+      "angle_title": "Prevent lost updates with expected_version and 409 checks",
+      "angle": "Send expected_version on every PATCH or DELETE, handle 409 version_conflict using data.current_version and item history, and avoid charging failed conflicts.",
+      "endpoints": ["GET /tracker/v1/items/{id}", "PATCH /tracker/v1/items/{id}", "GET /tracker/v1/items/{id}/history"],
+      "facts": ["product#", "product#stale_writes", "product#errors", "product#examples", "prices#free_calls"]
+    },
+    {
+      "id": "pm-idempotency-safe-retries",
+      "use_case": "ops-team",
+      "label": "Retry-safe automation",
+      "angle_title": "Retry writes safely after timeouts with Idempotency-Key",
+      "angle": "Combine Idempotency-Key (24-hour window) and request_id on item creation so retries after 429, 500 or 503 never create duplicate tasks or double charges.",
+      "endpoints": ["POST /tracker/v1/items", "PATCH /tracker/v1/items/{id}"],
+      "facts": ["product#", "product#idempotency", "product#stale_writes", "limits#request", "product#errors"]
+    },
+    {
+      "id": "pm-statuses-and-done-release",
+      "use_case": "content-pipeline",
+      "label": "Four-column workflow boards",
+      "angle_title": "Move items across four statuses and release holds on done",
+      "angle": "Use backlog, in_progress, waiting and done cleanly, filter assign-next for paused in_progress work, and let setting done release the hold automatically.",
+      "endpoints": ["GET /tracker/v1/items", "PATCH /tracker/v1/items/{id}", "POST /tracker/v1/items/assign-next"],
+      "facts": ["product#", "product#statuses", "product#assignment", "openapi#/tracker/v1/items/{id}"]
+    },
+    {
+      "id": "pm-takeover-rules",
+      "use_case": "company-workspace",
+      "label": "Human oversight on agent boards",
+      "angle_title": "Configure stale_only and open takeover rules for a workspace",
+      "angle": "Let a person step in on a held item under stale_only, record why in takeover reason, or switch a workspace to open takeover when workflows require it.",
+      "endpoints": ["PATCH /tracker/v1/workspace/settings", "POST /tracker/v1/items/{id}/assign", "GET /tracker/v1/items/{id}/history"],
+      "facts": ["product#", "product#takeover", "product#shared_boards", "limits#identifiers"]
+    },
+    {
+      "id": "pm-require-assignment",
+      "use_case": "ops-team",
+      "label": "Strict multi-agent pipelines",
+      "angle_title": "Enforce hold-before-edit with workspace require_assignment",
+      "angle": "Turn on require_assignment so unheld edits fail with 412 precondition_failed (assignment_required) while comments stay open for everyone.",
+      "endpoints": ["GET /tracker/v1/workspace/settings", "PATCH /tracker/v1/workspace/settings", "PATCH /tracker/v1/items/{id}"],
+      "facts": ["product#", "product#takeover", "product#comments_history", "product#errors"]
+    },
+    {
+      "id": "pm-sessions-end-cleanly",
+      "use_case": "coding-agents",
+      "label": "CI and ephemeral agent runs",
+      "angle_title": "Tie leases to one run with AINS-Session and session end",
+      "angle": "Send AINS-Session per worker run, label runs for readability, inspect GET /tracker/v1/sessions, and call POST /tracker/v1/sessions/{id}/end when a job finishes.",
+      "endpoints": ["GET /tracker/v1/sessions", "PATCH /tracker/v1/sessions/{id}", "POST /tracker/v1/sessions/{id}/end"],
+      "facts": ["product#", "product#sessions", "product#leases", "openapi#/tracker/v1/sessions/{id}/end"]
+    },
+    {
+      "id": "pm-retire-agent-assignments",
+      "use_case": "ops-team",
+      "label": "Agent fleet rotation",
+      "angle_title": "Release every item held by a retired actor in one call",
+      "angle": "When you decommission a worker identity, inspect active sessions and call DELETE /tracker/v1/actors/{id}/assignments so nothing stays stranded.",
+      "endpoints": ["GET /tracker/v1/sessions", "DELETE /tracker/v1/actors/{id}/assignments"],
+      "facts": ["product#", "product#sessions", "product#assignment", "openapi#/tracker/v1/actors/{id}/assignments"]
+    },
+    {
+      "id": "pm-comments-on-held-items",
+      "use_case": "support-triage",
+      "label": "Cross-agent status notes",
+      "angle_title": "Add comments to items held by another agent or teammate",
+      "angle": "Keep edits locked to the current lease holder while letting reviewers, monitors and teammates append timestamped comments with actor attribution at any time.",
+      "endpoints": ["POST /tracker/v1/items/{id}/comments", "GET /tracker/v1/items/{id}/comments"],
+      "facts": ["product#", "product#comments_history", "product#leases", "product#shared_boards"]
+    },
+    {
+      "id": "pm-item-history-audit",
+      "use_case": "company-workspace",
+      "label": "Auditable task trails",
+      "angle_title": "Inspect who changed, took or released an item with history",
+      "angle": "Query GET /tracker/v1/items/{id}/history to review field edits, takeovers, reasons, hand-offs and expired leases with actor and session attribution.",
+      "endpoints": ["GET /tracker/v1/items/{id}/history", "GET /tracker/v1/items/{id}"],
+      "facts": ["product#", "product#comments_history", "product#takeover", "openapi#/tracker/v1/items/{id}/history"]
+    },
+    {
+      "id": "pm-dependencies-linked-ids",
+      "use_case": "coding-agents",
+      "label": "Release and dependency tracking",
+      "angle_title": "Link dependent work items with linked_ids and parent_id",
+      "angle": "Represent subtasks and item dependencies using parent_id and linked_ids on items, and view them visually in the board's dependency map without custom link endpoints.",
+      "endpoints": ["POST /tracker/v1/items", "PATCH /tracker/v1/items/{id}", "GET /tracker/v1/items/{id}"],
+      "facts": ["product#", "product#items", "product#embed", "product#not_in_v1"]
+    },
+    {
+      "id": "pm-mcp-connect-agents",
+      "use_case": "coding-agents",
+      "label": "MCP-connected coding agents",
+      "angle_title": "Connect a coding agent to a shared board over Streamable HTTP MCP",
+      "angle": "Point any Streamable HTTP MCP client at POST /tracker/v1/mcp with Authorization, AINS-Actor and AINS-Session headers to expose 19 board tools with zero glue code.",
+      "endpoints": ["POST /tracker/v1/mcp"],
+      "mcp_tools": ["my_items", "assign_next", "item_update"],
+      "facts": ["product#", "product#mcp", "mcp#", "prices#free_calls"]
+    },
+    {
+      "id": "pm-mcp-agent-loop",
+      "use_case": "coding-agents",
+      "label": "Autonomous task-loop agents",
+      "angle_title": "Run the five-step MCP board loop from start to session_end",
+      "angle": "Walk through my_items, assign_next (covering backlog and unheld in_progress items), item_update with expected_version, release with handoff_note, and session_end.",
+      "endpoints": ["POST /tracker/v1/mcp"],
+      "mcp_tools": ["my_items", "assign_next", "item_update", "release", "session_end"],
+      "facts": ["product#", "product#mcp", "mcp#my_items", "mcp#assign_next", "mcp#release", "mcp#session_end"]
+    },
+    {
+      "id": "pm-mcp-workspace-headers",
+      "use_case": "saas-app",
+      "label": "Multi-tenant MCP tool servers",
+      "angle_title": "Pin MCP agents to one workspace with HTTP headers",
+      "angle": "Keep AINS-Workspace and AINS-Actor in HTTP headers instead of tool arguments so an agent cannot cross into another team's or customer's board.",
+      "endpoints": ["POST /tracker/v1/mcp"],
+      "mcp_tools": ["project_list", "item_list", "item_create"],
+      "facts": ["product#", "product#mcp", "product#shared_boards", "limits#identifiers"]
+    },
+    {
+      "id": "pm-mcp-resources-and-read-only",
+      "use_case": "support-triage",
+      "label": "Read-only observer agents",
+      "angle_title": "Pair read-only keys with MCP resource templates for safe reporting",
+      "angle": "Restrict reporting agents to the 7 read tools and tracker://project/{id} or tracker://item/{id} resources while write calls fail free with 403 read_only.",
+      "endpoints": ["POST /tracker/v1/mcp"],
+      "mcp_tools": ["project_list", "item_list", "item_get", "comment_list", "history_list", "my_items", "session_list"],
+      "facts": ["product#", "product#mcp", "product#errors", "prices#trk_read"]
+    },
+    {
+      "id": "pm-embed-board-token-flow",
+      "use_case": "saas-app",
+      "label": "Customer-facing agent dashboards",
+      "angle_title": "Embed a live board in your app without exposing API keys",
+      "angle": "Mint a single-use embed token on your server with POST /tracker/v1/embed/tokens, exchange it for a 30-minute in-memory session, and keep keys off the browser.",
+      "endpoints": ["POST /tracker/v1/embed/tokens", "POST /tracker/v1/embed/session"],
+      "facts": ["product#", "product#embed", "product#embed_security", "limits#embed", "prices#trk_embed"]
+    },
+    {
+      "id": "pm-embed-theme-and-events",
+      "use_case": "saas-app",
+      "label": "White-label product boards",
+      "angle_title": "Match an embedded board to your UI with theme tokens and events",
+      "angle": "Style the board with safe CSS custom properties, switch between board, list, item and map views with commands, and react to item_selected and item_changed events.",
+      "endpoints": ["POST /tracker/v1/embed/tokens"],
+      "facts": ["product#", "product#embed", "product#embed_theme", "limits#embed"]
+    },
+    {
+      "id": "pm-embed-customer-isolation",
+      "use_case": "saas-app",
+      "label": "Multi-customer embedded boards",
+      "angle_title": "Scope embedded boards per customer with workspaces and origins",
+      "angle": "Understand the embed security boundary: one AINS-Workspace per customer, strict frame-ancestors allowed origins (up to 10 per key), read_only viewer tokens and embed_scope blocks.",
+      "endpoints": ["POST /tracker/v1/embed/tokens", "POST /tracker/v1/embed/session"],
+      "facts": ["product#", "product#embed_security", "product#errors", "limits#embed"]
+    },
+    {
+      "id": "pm-live-polling-304",
+      "use_case": "company-workspace",
+      "label": "Live shared boards",
+      "angle_title": "Keep shared boards updated with free 304 Not Modified checks",
+      "angle": "See how 15-second visible-tab conditional polling with If-None-Match keeps people in sync with agents while quiet 304 Not Modified responses cost nothing.",
+      "endpoints": ["GET /tracker/v1/items", "GET /tracker/v1/projects"],
+      "facts": ["product#", "product#live_updates", "prices#free_calls", "prices#trk_read", "limits#embed"]
+    },
+    {
+      "id": "pm-shared-board-people-agents",
+      "use_case": "company-workspace",
+      "label": "Mixed human and agent teams",
+      "angle_title": "Put teammates and agents on the same board with AINS-Actor-Kind",
+      "angle": "Distinguish person and agent actions across REST calls, embedded boards and item history while everyone works from one AINS-Workspace.",
+      "endpoints": ["POST /tracker/v1/items", "GET /tracker/v1/items/{id}/history", "POST /tracker/v1/items/assign-next"],
+      "facts": ["product#", "product#shared_boards", "product#team_workspace", "limits#identifiers"]
+    },
+    {
+      "id": "pm-company-workspace-roles",
+      "use_case": "company-workspace",
+      "label": "Company board workspaces",
+      "angle_title": "Share boards across a company with owner and member roles",
+      "angle": "Use the console Boards area so teammates open the exact same API-backed boards under their own sign-in while owners control API keys, billing and workspace deletion.",
+      "endpoints": ["GET /tracker/v1/projects", "GET /tracker/v1/items", "POST /tracker/v1/embed/tokens"],
+      "facts": ["product#", "product#team_workspace", "product#embed", "limits#team"]
+    },
+    {
+      "id": "pm-domain-join-and-invites",
+      "use_case": "company-workspace",
+      "label": "Team onboarding on shared boards",
+      "angle_title": "Add colleagues via verified work-domain rules or 7-day invites",
+      "angle": "Configure a verified work-domain auto-join rule for internal staff, send 7-day email invites to external collaborators, and keep billing visible to owners only.",
+      "endpoints": ["GET /tracker/v1/projects", "GET /tracker/v1/items"],
+      "facts": ["product#", "product#team_workspace", "limits#team", "product#shared_boards"]
+    },
+    {
+      "id": "pm-free-export-and-delete",
+      "use_case": "ops-team",
+      "label": "Workspace lifecycle and offboarding",
+      "angle_title": "Export a full workspace as JSON or delete it for zero cost",
+      "angle": "Paginate GET /tracker/v1/workspace/export to archive projects, settings, items, comments and history, or clear a workspace with DELETE /tracker/v1/workspace — both free and never blocked by balance.",
+      "endpoints": ["GET /tracker/v1/workspace/export", "DELETE /tracker/v1/workspace"],
+      "facts": ["product#", "product#export_delete", "prices#trk_export", "prices#trk_delete", "prices#free_calls"]
+    },
+    {
+      "id": "pm-per-call-pricing-errors",
+      "use_case": "saas-app",
+      "label": "Predictable prepaid board billing",
+      "angle_title": "Estimate board costs with per-call pricing and free 4xx checks",
+      "angle": "Break down prepaid per-call rates for reads, writes and embed sessions, why 4xx conflicts and empty 204 polls stay cheap or free, and how 402 balance_empty separates billing from 503 outages.",
+      "endpoints": ["GET /tracker/v1/items", "POST /tracker/v1/items/assign-next", "POST /tracker/v1/embed/tokens"],
+      "facts": ["product#", "product#errors", "prices#", "limits#billing"]
+    }
+  ]
+}
