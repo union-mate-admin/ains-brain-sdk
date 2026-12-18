@@ -236,8 +236,9 @@ admins), so the run commits with a token of a repository admin when one is set:
 2. In the repository, Settings > Secrets and variables > Actions > New repository secret: name `CONTENT_PUSH_TOKEN`,
    value the token.
 
-Without it, articles still go out once a week; the job fails at "Record the published URL" and the URLs stay out of
-the files.
+Without it, articles still go out once a week and the run passes: what was published is recorded on the data branch
+(`daily-content`, `content/weekly_published.json`), and an article named there is never posted again. Only the
+`published_url` line in the article file on `main` stays unwritten.
 
 ## Front matter
 

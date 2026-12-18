@@ -13,8 +13,8 @@
  * and an article with the same title is recorded instead of posted again (a run that posted but failed to commit).
  * The Dev.to call is the one scripts/release-content.mjs makes (POST https://dev.to/api/articles, header api-key).
  */
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, basename } from "node:path";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { join, basename, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const DEVTO = "https://dev.to/api";
@@ -112,22 +112,42 @@ export function devtoPayload(a) {
   };
 }
 
-/** One Dev.to API call; a failure says why, with the key masked. Used by the daily publisher too. */
-export async function devto(fetchFn, apiKey, path, init = {}) {
-  const res = await fetchFn(`${DEVTO}${path}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", "api-key": apiKey, ...(init.headers ?? {}) },
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Dev.to API failed (${res.status}) on ${path}: ${text.slice(0, 300).replaceAll(apiKey, "[key]")}`);
-  try { return JSON.parse(text); } catch { throw new Error(`Dev.to API answered ${path} with a body that is not JSON`); }
+/** One Dev.to API call; a failure says why, with the key masked. Used by the daily publisher too.
+ *  Dev.to limits how fast articles are created: on 429 it waits (Retry-After, else 30 s, at most 90 s) and tries
+ *  again, twice at most. */
+export async function devto(fetchFn, apiKey, path, init = {}, { retries = 2, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetchFn(`${DEVTO}${path}`, {
+      ...init,
+      headers: { "Content-Type": "application/json", "api-key": apiKey, ...(init.headers ?? {}) },
+    });
+    const text = await res.text();
+    if (res.status === 429 && attempt < retries) {
+      const after = Number(res.headers?.get?.("retry-after"));
+      await sleep(Math.min(90, Number.isFinite(after) && after > 0 ? after : 30) * 1000);
+      continue;
+    }
+    if (!res.ok) throw new Error(`Dev.to API failed (${res.status}) on ${path}: ${text.slice(0, 300).replaceAll(apiKey, "[key]")}`);
+    try { return JSON.parse(text); } catch { throw new Error(`Dev.to API answered ${path} with a body that is not JSON`); }
+  }
+}
+
+/** The weekly ledger: { "<file name>": { url, devto_id?, recorded_on } }; empty when there is none. */
+export function readLedger(path) {
+  if (!path || !existsSync(path)) return {};
+  const v = JSON.parse(readFileSync(path, "utf8"));
+  if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error(`${path} is not a ledger object`);
+  return v;
 }
 
 /** Publishes the next due article. Returns what it did; throws (and posts nothing more) when it cannot.
  *  Due articles Dev.to already has (posted by a run whose commit of the URL was refused or failed) are recorded and
  *  skipped, so the queue moves on even when the URL could not be committed; at most one new article per run. */
-export async function publishNext({ dir, today, dryRun = false, apiKey, fetch: fetchFn = globalThis.fetch, log = () => {} }) {
-  const due = dueArticles(loadQueue(dir), today);
+export async function publishNext({ dir, today, dryRun = false, apiKey, ledger, fetch: fetchFn = globalThis.fetch, log = () => {} }) {
+  // The ledger (a JSON file on the data branch) records what was published when main cannot take the commit of the
+  // URL: an article named there counts as published.
+  const done = readLedger(ledger);
+  const due = dueArticles(loadQueue(dir), today).filter((a) => !done[a.name]);
   if (!due.length) { log(`Nothing due on ${today}.`); return { action: "none" }; }
   for (const a of due) {
     const errors = checkArticle(a);
@@ -145,6 +165,11 @@ export async function publishNext({ dir, today, dryRun = false, apiKey, fetch: f
     text = setField(text, "published_url", url);
     if (id !== undefined && id !== null) text = setField(text, "devto_id", id);
     writeFileSync(a.file, text, "utf8");
+    if (ledger) {
+      done[a.name] = { url, ...(id !== undefined && id !== null ? { devto_id: id } : {}), recorded_on: today };
+      mkdirSync(dirname(ledger), { recursive: true });
+      writeFileSync(ledger, `${JSON.stringify(done, null, 2)}\n`, "utf8");
+    }
   };
 
   const mine = await devto(fetchFn, apiKey, "/articles/me/all?per_page=1000");
@@ -181,7 +206,7 @@ async function main() {
   const today = process.env.TODAY || new Date().toISOString().slice(0, 10);
   const summary = (s) => { if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${s}\n`, { flag: "a" }); };
   if (cmd === "publish") {
-    const r = await publishNext({ dir, today, dryRun: process.env.DRY_RUN === "1", apiKey: process.env.DEVTO_API_KEY, log: (s) => { console.log(s); summary(s); } });
+    const r = await publishNext({ dir, today, dryRun: process.env.DRY_RUN === "1", apiKey: process.env.DEVTO_API_KEY, ledger: process.env.QUEUE_LEDGER || undefined, log: (s) => { console.log(s); summary(s); } });
     if (r.action === "dry-run") console.log(JSON.stringify(r.payload.article, (k, v) => (k === "body_markdown" ? `${v.slice(0, 200)}…` : v), 2));
   } else if (cmd === "check") {
     let bad = 0;

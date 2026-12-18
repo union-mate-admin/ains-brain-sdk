@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkArticle, loadQueue, nextDue, parseArticle, publishNext, setField, zennArticle, zennSlug, words } from "./content-queue.mjs";
+import { checkArticle, devto, loadQueue, nextDue, parseArticle, publishNext, readLedger, setField, zennArticle, zennSlug, words } from "./content-queue.mjs";
 
 const QUEUE = join(dirname(fileURLToPath(import.meta.url)), "..", "content", "queue");
 
@@ -172,4 +172,46 @@ test("Zenn copy: Zenn front matter, a draft, a slug Zenn accepts, its own ref", 
   assert.ok(z.includes("?ref=zenn-support-agent") && !z.includes("?ref=devto-"));
   for (const s of ["support-agent", "ai", "a-very-long-slug-that-goes-on-and-on-and-on-and-on-forever"]) assert.match(zennSlug(s), /^[a-z0-9_-]{12,50}$/);
   assert.ok(words("a b ``` c") === 3);
+});
+
+test("ledger: what was published is written to the ledger, and an article named there is never posted again", async () => {
+  const dir = queue({ "2026-12-15-a-one.md": article("2026-12-15", "a-one"), "2026-12-22-b-two.md": article("2026-12-22", "b-two") });
+  const ledger = join(dir, "..", `ledger-${Date.now()}`, "weekly_published.json");
+  const dev = fakeDevto();
+  const r = await publishNext({ dir, today: "2026-12-15", apiKey: "k", ledger, fetch: dev.fetch });
+  assert.equal(r.action, "published");
+  assert.equal(readLedger(ledger)["2026-12-15-a-one.md"].url, r.url);
+
+  // main refused the commit: the article file is back as it was, only the ledger remembers
+  const again = queue({ "2026-12-15-a-one.md": article("2026-12-15", "a-one"), "2026-12-22-b-two.md": article("2026-12-22", "b-two") });
+  const dev2 = fakeDevto();
+  assert.equal((await publishNext({ dir: again, today: "2026-12-15", apiKey: "k", ledger, fetch: dev2.fetch })).action, "none");
+  assert.equal(dev2.calls.length, 0);
+  const next = await publishNext({ dir: again, today: "2026-12-22", apiKey: "k", ledger, fetch: dev2.fetch });
+  assert.equal(next.action, "published");
+  assert.equal(dev2.calls.filter((c) => c.method === "POST").length, 1);
+  assert.deepEqual(Object.keys(readLedger(ledger)).sort(), ["2026-12-15-a-one.md", "2026-12-22-b-two.md"]);
+  assert.deepEqual(readLedger(undefined), {});
+});
+
+test("Dev.to 429: waits as asked and tries again, twice at most, then says why", async () => {
+  const waits = [];
+  const sleep = async (ms) => { waits.push(ms); };
+  let n = 0;
+  const busyOnce = async () => (++n === 1
+    ? new Response("Retry later", { status: 429, headers: { "retry-after": "7" } })
+    : new Response(JSON.stringify({ url: "https://dev.to/x" }), { status: 201 }));
+  assert.equal((await devto(busyOnce, "k", "/articles", { method: "POST" }, { sleep })).url, "https://dev.to/x");
+  assert.deepEqual(waits, [7000]);
+
+  waits.length = 0; n = 0;
+  const alwaysBusy = async () => { n++; return new Response("Retry later", { status: 429 }); };
+  await assert.rejects(devto(alwaysBusy, "secret-key", "/articles", {}, { sleep }), /429/);
+  assert.equal(n, 3);
+  assert.deepEqual(waits, [30000, 30000]);
+
+  waits.length = 0;
+  const long = async () => new Response("x", { status: 429, headers: { "retry-after": "9999" } });
+  await assert.rejects(devto(long, "k", "/articles", {}, { sleep, retries: 1 }), /429/);
+  assert.deepEqual(waits, [90000]);
 });

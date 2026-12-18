@@ -4,10 +4,10 @@ name: Weekly article (Dev.to)
 # published_url, then commit its Dev.to URL back into the file. One article per run; never the same one twice
 # (scripts/content-queue.mjs). Uses the DEVTO_API_KEY secret the release workflow already uses.
 # Run by hand from the Actions tab: dry_run (the default there) shows what would be posted and changes nothing.
-# main requires status checks, which refuse a direct push made with the workflow's own token. To let the run commit
-# the URL, add a CONTENT_PUSH_TOKEN secret (content/README.md). Without it the article is still published once and the
-# queue still moves on (the next run finds it on Dev.to); only the URL is not written into the file, and this job fails
-# at that step so it is seen.
+# main requires status checks, which refuse a direct push made with the workflow's own token. So the record of what was
+# published is kept on the data branch (daily-content, content/weekly_published.json), which takes the commit; an
+# article named there is never posted again. With a CONTENT_PUSH_TOKEN secret (content/README.md) the URL is also
+# written into the article file on main; without it that step is skipped and the run passes.
 
 on:
   schedule:
@@ -31,10 +31,17 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+      DATA_BRANCH: daily-content
+      QUEUE_LEDGER: ${{ github.workspace }}/data/content/weekly_published.json
+      HAS_PUSH_TOKEN: ${{ secrets.CONTENT_PUSH_TOKEN != '' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
         with:
           token: ${{ secrets.CONTENT_PUSH_TOKEN || github.token }}
+      - uses: actions/checkout@v7
+        with:
+          ref: daily-content
+          path: data
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -44,11 +51,30 @@ jobs:
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
         run: node scripts/content-queue.mjs publish
-      - name: Record the published URL in the article
+      - name: Record what was published on the data branch
+        if: env.DRY_RUN != '1'
+        run: |
+          cd "$GITHUB_WORKSPACE/data"
+          git add -A content/weekly_published.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing to record."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "content: record the weekly article [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin "$DATA_BRANCH" && git push origin "HEAD:$DATA_BRANCH" && exit 0
+            sleep $((i * 10))
+          done
+          echo "::error::The article is published, but $DATA_BRANCH refused the record. The next run finds it on Dev.to and records it; nothing is posted twice."
+          exit 1
+      - name: Write the published URL into the article on main (needs CONTENT_PUSH_TOKEN)
         if: env.DRY_RUN != '1'
         run: |
           if git diff --quiet -- content/queue; then
-            echo "Nothing to record."
+            echo "Nothing to write."
+            exit 0
+          fi
+          if [ "$HAS_PUSH_TOKEN" != "1" ]; then
+            echo "::notice::No CONTENT_PUSH_TOKEN: the URL is recorded on $DATA_BRANCH only (content/weekly_published.json)."
             exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -57,6 +83,6 @@ jobs:
           git commit -m "content: record the published Dev.to URL [skip ci]"
           git pull --rebase origin "$GITHUB_REF_NAME"
           if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
-            echo "::error::The article is published, but $GITHUB_REF_NAME refused the commit of its URL. Add the CONTENT_PUSH_TOKEN secret (content/README.md). The next run records it again and moves on; nothing is posted twice."
+            echo "::error::$GITHUB_REF_NAME refused the commit of the URL although CONTENT_PUSH_TOKEN is set: check the token (content/README.md). The record on $DATA_BRANCH is kept; nothing is posted twice."
             exit 1
           fi
