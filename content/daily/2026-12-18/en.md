@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"devto":{"url":"https://dev.to/union_mate/recalling-facts-with-asof-in-an-ai-companion-app-n0l","at":"2026-12-18"},"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n4vphc7ale2n","at":"2026-12-18"},"mastodon":{"url":"https://mastodon.social/@union_mate_jp/117804414195031877","at":"2026-12-18"}}
 ---
 
 ## A Shift in Daily Habits
