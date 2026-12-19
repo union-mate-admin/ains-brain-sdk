@@ -27,6 +27,10 @@ on:
         description: "Dry run: show what would be written and posted; call, post and change nothing"
         type: boolean
         default: true
+      day:
+        description: "A past day to finish (YYYY-MM-DD), for a post that day's run missed. Empty: today"
+        type: string
+        default: ""
       product:
         description: "Product to write (auto rotates Brain and Project Mate by day of week)"
         type: choice
@@ -64,8 +68,19 @@ jobs:
       - name: Test the pipeline (offline)
         run: node --test "scripts/daily/*.test.mjs" scripts/content-queue.test.mjs
       - name: Set the day and the commit helper
+        env:
+          DAY_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.day || '' }}
         run: |
-          echo "TODAY=$(date -u +%F)" >> "$GITHUB_ENV"
+          DAY="$DAY_INPUT"
+          NOW="$(date -u +%F)"
+          if [ -n "$DAY" ]; then
+            if ! printf '%s' "$DAY" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || [ "$DAY" \> "$NOW" ]; then
+              echo "::error::day must be YYYY-MM-DD and not in the future"; exit 1
+            fi
+          else
+            DAY="$NOW"
+          fi
+          echo "TODAY=$DAY" >> "$GITHUB_ENV"
           cat > "$RUNNER_TEMP/push.sh" <<'SH'
           # commit the data branch's content/ and push it, pulling first; three tries
           cd "$GITHUB_WORKSPACE/data"
