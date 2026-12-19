@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n4yjqsbuno2d","at":"2026-12-19"}}
 ---
 
 ## Outdated account facts
