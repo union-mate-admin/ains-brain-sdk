@@ -81,8 +81,15 @@ export function factProblems(text, bundle) {
     if (PLACEHOLDER_ID.test(m[1])) continue;
     if (!bundle.fields.has(m[1])) out.push(`field name not in the API spec or SDK: ${m[1]}`);
   }
+  // a variable the article's own code sample declares may be named in prose (its members are still checked)
+  const own = new Set();
+  for (const b of codeBlocks(t)) {
+    for (const d of String(b.code ?? "").matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/g)) own.add(d[1]);
+    for (const d of String(b.code ?? "").matchAll(/^([A-Za-z_]\w*)\s*=(?!=)/gm)) own.add(d[1]);
+  }
   for (const m of proseOf(t).matchAll(/`([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)(?:\(\))?`/g)) {
-    for (const part of m[1].split(".")) {
+    for (const [i, part] of m[1].split(".").entries()) {
+      if (i === 0 && own.has(part)) continue;
       if (/^[A-Z0-9_]+$/.test(part) || PLACEHOLDER_ID.test(part)) continue; // environment variable names or documented placeholder tokens
       if (!bundle.fields.has(part) && !bundle.sdk.exports.has(part)) out.push(`name not in the API spec or SDK: ${part}`);
     }

@@ -655,3 +655,12 @@ test("cost cap: an unknown writer id needs explicit prices; bad prices are refus
   assert.ok(r.skipped.some((s) => /cost cap/.test(s.reason)));
   assert.ok(!readFileSync(join(dir, "daily", START, "cost.json"), "utf8").includes("a-pricier-writer-9"), "the version is not written down");
 });
+
+test("facts: a variable the article's own code declares may be named in prose; its members and other names are still checked", async () => {
+  const { en, state } = await goodDay();
+  const name = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/.exec(en.body)?.[1];
+  assert.ok(name, "the sample article declares a variable");
+  assert.equal(checkItem(withProse(en, `Here \`${name}\` holds the answer.`), ctx(state)).results.facts, "pass");
+  assert.equal(checkItem(withProse(en, `Read \`${name}.madeUpThing\` next.`), ctx(state)).results.facts, "fail");
+  assert.equal(checkItem(withProse(en, "Then `neverDeclaredHere` is printed."), ctx(state)).results.facts, "fail");
+});
