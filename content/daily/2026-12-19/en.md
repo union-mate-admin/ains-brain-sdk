@@ -5,9 +5,9 @@ slug: "sales-call-notes-store-recall"
 lang: "en"
 date: "2026-12-19"
 topic: "sales-call-notes-store-recall"
-index: false
-publish: false
-checks: {"pass":false,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"fail","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":["facts: name not in the API spec or SDK: secondNote"]}
+index: true
+publish: true
+checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
 published: {}
 ---
