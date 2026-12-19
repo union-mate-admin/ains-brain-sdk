@@ -1,6 +1,7 @@
 // Dev.to (Forem API): POST /api/articles with the api-key header, through the weekly queue's client
 // (scripts/content-queue.mjs). Canonical: the own-site page. Never twice: the account's own articles are read first.
 import { devto } from "../../content-queue.mjs";
+import { productOf } from "../products.mjs";
 import { needs, secretFor, articleBody, cacheOf } from "./base.mjs";
 
 export default {
@@ -15,7 +16,8 @@ export default {
   },
   async post(ctx) {
     const { item, env, lang, fetch, url } = ctx;
-    const article = { title: item.meta.title, published: true, body_markdown: articleBody(ctx), tags: ["ai", "agents", "memory", "typescript"], canonical_url: url, description: item.meta.description };
+    const tags = productOf(item.meta.product).tags.devto;
+    const article = { title: item.meta.title, published: true, body_markdown: articleBody(ctx), tags, canonical_url: url, description: item.meta.description };
     const made = await devto(fetch, secretFor(env, "DEVTO_API_KEY", lang), "/articles", { method: "POST", body: JSON.stringify({ article }) });
     if (!made?.url) throw new Error("Dev.to answered without a URL");
     return { url: made.url, id: made.id };

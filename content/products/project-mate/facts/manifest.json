@@ -1,0 +1,21 @@
+{
+  "about": "Where each file in content/products/project-mate/facts came from, and its sha256. Refresh: node scripts/daily/refresh-facts.mjs <console-dir>.",
+  "files": {
+    "openapi.tracker.json": {
+      "from": "console:openapi/tracker.json",
+      "sha256": "4a5ba5fdd640040c7ca6562672ef5c6fc760a887b4785c6b1df37858e18493ae"
+    },
+    "prices.json": {
+      "from": "console:shared/prices.json + shared/limits.json",
+      "sha256": "69803da9e2cd9835a4c8362884947bf143cf9b4bf7de0dc12e0bc9a22ed6f0ee"
+    },
+    "limits.json": {
+      "from": "console:shared/limits.json + verified service constants",
+      "sha256": "014ed3b2ceb464f5f048dbd8577f8163c8318318cbac5b48db25060819aeb5a1"
+    },
+    "product.json": {
+      "from": "console:shared/products.json + docs/tracker + verified SaaS code",
+      "sha256": "79f1c9c522e5b978cc904a5f62a05158fa115aeb06e9047a2b16fa6426cdd564"
+    }
+  }
+}

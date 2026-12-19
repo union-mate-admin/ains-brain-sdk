@@ -1,0 +1,395 @@
+{
+  "about": "Verified Project Mate facts extracted from console shared/products.json, docs/tracker/, openapi/tracker.json and shipped SaaS code.",
+  "overview": {
+    "id": "project-mate",
+    "name": "Project Mate",
+    "tagline": "Many agents, one board.",
+    "summary": "A shared work list for apps that run agents: each agent takes the next item, nobody does the same work twice, and your users watch the board inside your app. REST, an MCP server and an embeddable board.",
+    "status": "live",
+    "api_base": "https://projects.ai-no-te.io",
+    "base_path": "/tracker/v1",
+    "key_env": "AINS_API_KEY",
+    "test_key_prefix": "ainsb_test_",
+    "guarantee": "If two of your agents are ever given the same item at the same time, that month's Project Mate charges come back.",
+    "console_url": "https://dev-brain.ai-no-te.io/?product=project-mate",
+    "docs_url": "https://dev-brain.ai-no-te.io/docs/tracker/quickstart",
+    "http_status_codes": [
+      "200",
+      "201",
+      "202",
+      "204",
+      "304",
+      "400",
+      "401",
+      "402",
+      "403",
+      "404",
+      "405",
+      "409",
+      "412",
+      "413",
+      "415",
+      "422",
+      "429",
+      "500",
+      "503"
+    ]
+  },
+  "statuses": [
+    "backlog",
+    "in_progress",
+    "waiting",
+    "done"
+  ],
+  "priorities": [
+    "urgent",
+    "high",
+    "medium",
+    "low"
+  ],
+  "headers": [
+    "Authorization",
+    "Content-Type",
+    "Idempotency-Key",
+    "If-None-Match",
+    "ETag",
+    "Retry-After",
+    "X-Request-Id",
+    "AINS-Workspace",
+    "AINS-Actor",
+    "AINS-Actor-Kind",
+    "AINS-Session"
+  ],
+  "mcp": {
+    "endpoint": "/tracker/v1/mcp",
+    "transport": "Streamable HTTP, stateless JSON-RPC (one JSON-RPC message per POST; GET and DELETE return 405 with Allow: POST; batched messages return 400).",
+    "total_tools": 19,
+    "read_tool_count": 7,
+    "write_tool_count": 12,
+    "free_methods": [
+      "initialize",
+      "tools/list",
+      "resources/list",
+      "resources/templates/list",
+      "ping"
+    ],
+    "read_tools": [
+      "project_list",
+      "item_list",
+      "item_get",
+      "comment_list",
+      "history_list",
+      "my_items",
+      "session_list"
+    ],
+    "write_tools": [
+      "project_create",
+      "item_create",
+      "item_update",
+      "item_remove",
+      "item_repair",
+      "comment_add",
+      "assign",
+      "assign_next",
+      "renew",
+      "release",
+      "handoff_note",
+      "session_end"
+    ],
+    "tools": [
+      "my_items",
+      "assign_next",
+      "item_list",
+      "item_get",
+      "item_create",
+      "item_update",
+      "comment_add",
+      "comment_list",
+      "history_list",
+      "assign",
+      "renew",
+      "handoff_note",
+      "release",
+      "item_remove",
+      "item_repair",
+      "project_list",
+      "project_create",
+      "session_list",
+      "session_end"
+    ],
+    "toolInfo": {
+      "my_items": [
+        "read",
+        "What is assigned to you, with each lease's end. Start here."
+      ],
+      "assign_next": [
+        "mixed",
+        "Take the next free item; the answer carries the last holder's note. Nothing free: not charged as a write."
+      ],
+      "item_list": [
+        "read",
+        "Find items by project, status, priority, tag, assignee, owner or text."
+      ],
+      "item_get": [
+        "read",
+        "One item with its version, holder and hand-off note."
+      ],
+      "item_create": [
+        "write",
+        "Create an item. A request_id makes a retry safe."
+      ],
+      "item_update": [
+        "write",
+        "Change an item, naming the version read."
+      ],
+      "comment_add": [
+        "write",
+        "Add a comment; always allowed."
+      ],
+      "comment_list": [
+        "read",
+        "The comments of an item."
+      ],
+      "history_list": [
+        "read",
+        "Who did what to an item, and when."
+      ],
+      "assign": [
+        "write",
+        "Take a given item, or assign it to another actor."
+      ],
+      "renew": [
+        "write",
+        "Start the lease again while you work."
+      ],
+      "handoff_note": [
+        "write",
+        "Leave a note for whoever takes the item next."
+      ],
+      "release": [
+        "mixed",
+        "Give an item back, with a note. Nobody held it: not charged as a write."
+      ],
+      "item_remove": [
+        "mixed",
+        "Remove an item (marked destructive). Already gone: not charged as a write."
+      ],
+      "item_repair": [
+        "mixed",
+        "Repair an item that was edited outside the API. Nothing to repair: not charged as a write."
+      ],
+      "project_list": [
+        "read",
+        "List projects."
+      ],
+      "project_create": [
+        "write",
+        "Create a project."
+      ],
+      "session_list": [
+        "read",
+        "Who is alive and what each holds."
+      ],
+      "session_end": [
+        "write",
+        "The run is over: release or keep its items."
+      ]
+    },
+    "resources": [
+      "tracker://project/{id}",
+      "tracker://item/{id}"
+    ]
+  },
+  "embed": {
+    "views": [
+      "board",
+      "list",
+      "item",
+      "map"
+    ],
+    "sdk_global": "window.TrackerEmbed",
+    "sdk_functions": [
+      "init",
+      "embedBoard",
+      "embedList",
+      "embedItem",
+      "embedMap"
+    ],
+    "handle_methods": [
+      "on",
+      "off",
+      "trigger",
+      "destroy"
+    ],
+    "events": [
+      "loaded",
+      "item_selected",
+      "item_changed",
+      "resize",
+      "error"
+    ],
+    "commands": [
+      "navigate",
+      "filter",
+      "refresh",
+      "init"
+    ],
+    "theme_tokens": [
+      "bg",
+      "surface",
+      "fg",
+      "muted",
+      "accent",
+      "danger",
+      "warn",
+      "ok",
+      "border",
+      "radius",
+      "font",
+      "font_size",
+      "density"
+    ],
+    "theme_ranges": {
+      "radius_px": "0px to 64px",
+      "font": [
+        "system",
+        "serif",
+        "mono"
+      ],
+      "font_size_px": "11px to 18px",
+      "density": [
+        "compact",
+        "cozy"
+      ]
+    },
+    "embed_id_format": "The letter e followed by 16 lowercase hexadecimal characters."
+  },
+  "error_details": [
+    "stale",
+    "not_found",
+    "unknown_field",
+    "assigned",
+    "busy",
+    "in_progress",
+    "key_taken",
+    "idempotency_result_unavailable",
+    "needs_repair",
+    "request_id_reused",
+    "assignment_required",
+    "read_only",
+    "console_only",
+    "sandbox_limit",
+    "origin_not_allowed",
+    "embed_scope",
+    "token_invalid",
+    "token_expired",
+    "token_used",
+    "invalid_origin",
+    "cursor_invalid",
+    "expected_version_required",
+    "unsupported_media_type",
+    "invalid_key",
+    "balance_empty",
+    "temporarily_unavailable"
+  ],
+  "examples": {
+    "version_before": 41720913,
+    "version_after": 41720914,
+    "lease_until": "2026-12-17T10:30:00Z",
+    "token_expires_at": "2026-12-17T10:02:00Z"
+  },
+  "features": {
+    "projects": {
+      "id": "projects",
+      "summary": "A project holds items and gives each one a key (such as DEMO-1, DEMO-2). Create with POST /tracker/v1/projects (key and name); duplicate keys answer 409 conflict with detail key_taken. List with GET /tracker/v1/projects."
+    },
+    "items": {
+      "id": "items",
+      "summary": "Items carry id, key, project_id, title, description, status, priority, parent_id, linked_ids, tags, due_date, assignee, assignee_kind, version, request_id, assignment and handoff. Create with POST /tracker/v1/items; passing request_id makes retries return the already-created item with 200. Filter with GET /tracker/v1/items by project_id, status, priority, assignee, owner, tag or q. Items link dependencies via linked_ids."
+    },
+    "statuses": {
+      "id": "statuses",
+      "summary": "Four statuses: backlog (default for new items and default for REST assign-next), in_progress (started, stays here when released mid-way), waiting (paused for something outside the board), and done (finished; setting done by the holder releases the item immediately and records released with reason done)."
+    },
+    "assignment": {
+      "id": "assignment",
+      "summary": "POST /tracker/v1/items/assign-next gives an agent the highest-priority free item (urgent, high, medium, low; oldest first) and assigns it immediately under a lease so no two agents work on the same item. Returns 204 when nothing matches. Default REST filter is backlog unless filter.status names other statuses (such as in_progress). Guaranteed: if two agents ever receive the same item at the same time, that month's Project Mate charges come back."
+    },
+    "leases": {
+      "id": "leases",
+      "summary": "An assigned item is held until lease_until: default 900 seconds (15 minutes), configurable via lease_seconds up to 86400 seconds (24 hours). While held, only the holder (same AINS-Actor, and same AINS-Session if named) can change the item; anyone else gets 409 conflict with detail assigned naming holder, session, lease_until and state. Anyone can still read and comment. Every change by the holder and every POST /tracker/v1/items/{id}/assign/renew restarts the lease."
+    },
+    "stale_grace": {
+      "id": "stale_grace",
+      "summary": "When a lease ends without renewal, the assignment becomes stale rather than releasing immediately. assign-next skips a stale item during the 300-second (5-minute) grace period so a slow agent can revive it by renewing or updating. After the grace period ends, the next assign-next takes the item and history records that the lease expired."
+    },
+    "takeover": {
+      "id": "takeover",
+      "summary": "POST /tracker/v1/items/{id}/assign with takeover: true and optional reason (up to 200 characters) takes over a held item when workspace settings allow it. Workspace setting takeover defaults to stale_only (anybody may take a stale item; an active item can be taken over only by the assigner, the holder handing off, or AINS-Actor-Kind: person) or open (anybody, always). require_assignment enforces holding an item before editing (412 precondition_failed, detail assignment_required)."
+    },
+    "handoff": {
+      "id": "handoff",
+      "summary": "Before letting go, the holder calls PATCH /tracker/v1/items/{id}/assign with note (up to 2,000 characters), then DELETE /tracker/v1/items/{id}/assign to release. The handoff object (note, from, at) stays on the item and is returned to the next agent in the assign-next response and GET /tracker/v1/items/{id}."
+    },
+    "stale_writes": {
+      "id": "stale_writes",
+      "summary": "Every item has an opaque integer version that changes on content edits (not lease renewals). PATCH and DELETE on /tracker/v1/items/{id} require expected_version. If another writer changed the item first, nothing is overwritten and the API returns 409 version_conflict with detail stale and data.current_version. Conflicts are never charged."
+    },
+    "idempotency": {
+      "id": "idempotency",
+      "summary": "Send Idempotency-Key (up to 200 characters) on writes; the gateway remembers outcomes for 24 hours so retries after 429, 500 or 503 replay the first answer and charge once. Reusing a key for a different body returns 409 key_taken; an in-flight duplicate returns 409 in_progress. Item creation also supports body request_id."
+    },
+    "comments_history": {
+      "id": "comments_history",
+      "summary": "Comments (POST /tracker/v1/items/{id}/comments with text) are always allowed, even on items held by another actor. GET /tracker/v1/items/{id}/history returns the full append-only audit trail (who changed what field, assignments, handoffs, releases, expirations, and when)."
+    },
+    "sessions": {
+      "id": "sessions",
+      "summary": "AINS-Session ties leased items to one agent run. GET /tracker/v1/sessions lists active runs and what each holds. PATCH /tracker/v1/sessions/{id} adds a human-readable label. POST /tracker/v1/sessions/{id}/end ends a run (mode release frees items immediately; mode keep leaves them stale for grace; state gone marks a terminated run). DELETE /tracker/v1/actors/{id}/assignments releases everything a retired actor holds."
+    },
+    "mcp": {
+      "id": "mcp",
+      "summary": "Stateless Streamable HTTP MCP server at POST /tracker/v1/mcp with 19 tools (7 read, 12 write) and 2 resource templates (tracker://project/{id}, tracker://item/{id}). Workspace and actor come from HTTP headers, never tool arguments, so an agent cannot cross workspaces. MCP assign_next picks from both backlog and unheld in_progress items by default; item_remove is marked destructive."
+    },
+    "embed": {
+      "id": "embed",
+      "summary": "Embed a live board, list, item detail or dependency map inside any web app. Configure up to 10 exact https://host[:port] allowed origins per key to receive a permanent embed_id. Your backend mints a single-use token (POST /tracker/v1/embed/tokens, ttl_seconds 30 to 600, default 120) scoped to one origin, workspace, actor and read_only flag. The zero-dependency loader script (window.TrackerEmbed) frames the board, exchanges the token for a 30-minute in-memory session (no cookies or local storage), and renews automatically via getAuthToken."
+    },
+    "embed_security": {
+      "id": "embed_security",
+      "summary": "The API key never enters the browser. The board is framed with strict frame-ancestors matching the key's allowed origins; embed sessions live in memory only for at most 30 minutes and cannot mint tokens, call MCP, export/delete workspaces, change settings or list workspaces (403 embed_scope). Sessions see their full workspace: isolate customers by giving each customer their own AINS-Workspace."
+    },
+    "embed_theme": {
+      "id": "embed_theme",
+      "summary": "Theme an embedded board with CSS custom property tokens (bg, surface, fg, muted, accent, danger, warn, ok, border, radius 0px to 64px, font system/serif/mono, font_size 11px to 18px, density compact/cozy) and drive or observe it with events (loaded, item_selected, item_changed, resize, error) and commands (navigate, filter, refresh, init)."
+    },
+    "live_updates": {
+      "id": "live_updates",
+      "summary": "The board polls for changes every 15 seconds while the browser tab is visible using conditional If-None-Match checks. When nothing changed, the API answers 304 Not Modified and is not charged. When another agent or teammate updated the board, the view refreshes quietly and notes who updated it."
+    },
+    "shared_boards": {
+      "id": "shared_boards",
+      "summary": "One live key reaches all boards of an account; AINS-Workspace isolates each team or customer (default when omitted). Every call names AINS-Actor (up to 64 characters) and AINS-Actor-Kind (agent or person), so agents and people share one board with clear attribution in comments and history."
+    },
+    "team_workspace": {
+      "id": "team_workspace",
+      "summary": "In the console, teams share one company workspace with two roles: owner and member. Owners can set a verified work-domain auto-join rule (public mail domains are rejected) or send 7-day email invites to colleagues and external collaborators. Members open the Boards page, pick workspaces, create projects and work on items with their own sign-in as the actor, and see call counts without seeing account money or billing. Owners manage API keys, billing, origins, members and workspace export or delete."
+    },
+    "sandbox": {
+      "id": "sandbox",
+      "summary": "Free test keys (ainsb_test_...) reach an isolated sandbox cleared after 24 hours and never charged. Sandbox limits: 3 workspaces per key, 5 projects, 200 items, 500 comments and 20 sessions per workspace. Localhost origins are allowed on test keys for local embed development."
+    },
+    "export_delete": {
+      "id": "export_delete",
+      "summary": "GET /tracker/v1/workspace/export exports every project, setting, item, comment and history entry of a workspace as JSON (paginated via next_cursor). DELETE /tracker/v1/workspace deletes a workspace and returns a deletion receipt. Both are free (US$0) and never refused for balance."
+    },
+    "errors": {
+      "id": "errors",
+      "summary": "Every error across REST, MCP and the embedded board uses one JSON shape: error.code, error.message (at most 200 characters), optional error.detail, optional flat error.data (current_version, holder, session, lease_until, retry_after, state, limit) and request_id alongside the X-Request-Id header. 402 balance_empty is the only refusal for money; 4xx calls are never charged."
+    },
+    "not_in_v1": {
+      "id": "not_in_v1",
+      "summary": "Not in this version: webhooks, saved views, attachments, time tracking and custom fields. Dependencies use linked_ids on items, and embedded boards deliver browser events directly to the host page."
+    }
+  }
+}

@@ -19,11 +19,13 @@ import {
   LANGS, MATRIX, SOCIAL, SITE, AI_LABEL, pageUrl, addDays, today, REPO, CONTENT_DIR, DAILY_CAP_USD,
   DEFAULT_WRITER_MODEL, BACK_FIRST, SPOT_EVERY, BACK_PASS_SCORE, TOPIC_GAP_DAYS,
 } from "./config.mjs";
-import { loadBundle } from "./bundle.mjs";
+import { loadProductBundle } from "./bundle.mjs";
+import { productOf, productForDate } from "./products.mjs";
 import { checkItem, checkSocial, titlesBefore } from "./check.mjs";
 import { CostMeter, CostCapError, geminiWriter, fakeWriter, pricesFor } from "./writer.mjs";
-import { BANNED_EXAMPLES } from "./rules.mjs";
-import { loadItems, itemFile, itemText, writeIfChanged, writeJSON, readJSON, updateItem, loadState, langState, loadHashes, hashesFile, signature } from "./record.mjs";
+import { BANNED_EXAMPLES, bannedExamplesFor } from "./rules.mjs";
+import { loadItems, itemFile, itemText, writeIfChanged, writeJSON, readJSON, updateItem, loadState, langState, loadHashes, hashesFile } from "./record.mjs";
+import { parseArticle } from "../content-queue.mjs";
 
 const LANG_NAME = { ja: "Japanese", "zh-Hans": "Simplified Chinese", ko: "Korean", es: "Spanish", "pt-BR": "Brazilian Portuguese", de: "German", fr: "French" };
 const MAX_OUT = { source: 8192, translate: 8192, back: 6144, score: 1024, social: 2048 };
@@ -93,6 +95,35 @@ const RULES = (slug) => `Rules (a program checks every one; an article that brea
 8. Write for a busy developer. Tell one story from start to end; do not drift into a second problem. In the prose, write dates the way people talk ("in January", "eight months later"), never timestamps; exact timestamps belong only in the code. Say each fact once.
 9. Show the payoff: right after the code, show what the key calls return (a short \`\`\`json block or a sentence naming the answer, using only fields from the answer shapes under SDK), so the reader sees the result, not only the call. In the code, use what each call returns instead of discarding it.`;
 
+function trackerApiSummary(bundle) {
+  const apiBase = bundle.product?.apiBase ?? "https://projects.ai-no-te.io";
+  const routes = bundle.endpoints.map((e) => `- ${e.method} ${e.path}: ${e.summary}`);
+  const keySchemas = [
+    "NewProject", "Project", "NewItem", "ItemPatch", "Item", "Assign", "AssignNext", "Renew", "HandoffNote",
+    "Assignment", "Handoff", "NewComment", "Comment", "HistoryEntry", "Session", "SessionEnd", "SettingsPatch",
+    "Settings", "NewEmbedToken", "EmbedToken", "EmbedSession", "Error", "ErrorData",
+  ].filter((n) => bundle.schemaProps[n]).map((n) => `${n}: ${[...bundle.schemaProps[n]].join(", ")}`);
+  const mcpTools = bundle.raw.product?.mcp?.tools ?? [];
+  return [
+    `API base URL: ${apiBase} (all endpoints start with /tracker/v1/).`,
+    "Auth header: Authorization: Bearer $AINS_API_KEY (free test keys start with ainsb_test_).",
+    "Standard headers: Content-Type: application/json (required on bodies), Idempotency-Key (for safe write retries), AINS-Workspace (board isolation; default when omitted), AINS-Actor (who is acting), AINS-Actor-Kind (agent or person), AINS-Session (agent run id), If-None-Match (conditional polling; 304 Not Modified is free).",
+    "Endpoints (exact methods and paths):", ...routes,
+    "Schemas and exact JSON fields:", ...keySchemas,
+    `MCP server: POST /tracker/v1/mcp (Streamable HTTP, stateless JSON-RPC). Tools (${mcpTools.length}): ${mcpTools.join(", ")}.`,
+  ].join("\n");
+}
+
+const TRACKER_RULES = (slug, product) => `Rules (a program checks every one; an article that breaks one is not published):
+1. State only facts found in FACTS or API. Every number, price, status code, date, endpoint and field name you write must appear there exactly as given. Do not compute or round new numbers. Do not invent customers, results or quotes.
+2. Tutorial form, 600 to 900 words of prose (code not counted): a short concrete team or agent-workflow scenario, why naive task coordination breaks down, how the Project Mate API handles it, one \`\`\`bash code block with runnable curl calls and one \`\`\`json block showing a real response or MCP payload, how to wire it into a team or agent loop, and a closing "## Try it" section that ends with the link ${product.ctaUrl(slug)}
+3. Use "## " headings. Only \`\`\`bash and \`\`\`json code blocks are allowed (no TypeScript, Python or HTML blocks). Every bash line must be either \`export AINS_API_KEY=ainsb_test_...\` or a \`curl\` call targeting ${product.apiBase}/tracker/v1/... (no pipes, no && or ; chaining, no subshells other than $(uuidgen)). Every JSON field in curl -d bodies and \`\`\`json blocks must exist in the API schemas. Put any bash comment on its own line starting with #. Keep strings in code in English.
+4. Never use these words in any form: ${bannedExamplesFor(product)}. NEVER write the word "AI" anywhere in the title, description or article body. Name no company, vendor, engine or product other than Project Mate.
+5. Do not mention human languages, translation or locales at all.
+6. Links: only ${SITE}/... and ${product.apiBase}/... (only inside curl calls) and nothing else. For example origins or domains (such as embed \`origin\`), use ${SITE} — never write example.com, acme.com or any third-party domain name, even without https://.
+7. Write for a busy developer. Tell one clear story from start to end; say each fact once.
+8. Show the payoff: right after the \`\`\`bash curl block, show a \`\`\`json block of the key response or error body using only verified schema fields so the reader sees what comes back, not only the request.`;
+
 /** An article without its fenced code blocks: the back-translation compares prose only (the code check covers code,
  *  and a translation may translate code comments). */
 export const proseOnly = (md) => String(md).replace(/```[\s\S]*?```/g, "").replace(/\n{3,}/g, "\n\n").trim();
@@ -103,15 +134,25 @@ export function repairProblems(problems) {
 }
 
 export function requestFor(task, input) {
+  const product = input.product ?? input.bundle?.product ?? productOf();
+  const banned = bannedExamplesFor(product);
   if (task === "source" || task === "repair_source") {
     const facts = Object.fromEntries(input.topic.facts.map((r) => [r, input.bundle.resolve(r)]));
-    const system = `You write one developer tutorial for the AINS Brain blog. AINS Brain is a memory API for AI agents: it stores dated facts about each end user of an app.\n${RULES(input.topic.id)}\nAnswer with JSON only: {"title": string (under 80 characters), "description": string (one sentence, under 155 characters), "slug": string (lowercase words joined by hyphens, under 60 characters), "body_markdown": string}.`;
+    if (product.codeMode === "rest-http") {
+      const system = `You write one developer tutorial for the ${product.name} blog. ${product.name} is ${product.tagline}.\n${TRACKER_RULES(input.topic.id, product)}\nAnswer with JSON only: {"title": string (under 80 characters), "description": string (one sentence, under 155 characters), "slug": string (lowercase words joined by hyphens, under 50 characters), "body_markdown": string}.`;
+      let user = `DATE: ${input.date}\nTOPIC: ${JSON.stringify({ use_case: input.topic.label, angle: input.topic.angle, endpoints: input.topic.endpoints, mcp_tools: input.topic.mcp_tools ?? [] })}\nFACTS: ${JSON.stringify(facts)}\nAPI:\n${trackerApiSummary(input.bundle)}`;
+      if (task === "repair_source") user += `\n\nYOUR DRAFT:\n${JSON.stringify(input.draft)}\n\nThe checks found these problems; fix every one and keep the rest:\n- ${input.problems.join("\n- ")}`;
+      return { system, user, maxOutputTokens: MAX_OUT.source, json: true, thinkingLevel: THINK.source };
+    }
+    const system = `You write one developer tutorial for the AINS Brain blog. AINS Brain is a memory API for AI agents: it stores dated facts about each end user of an app.\n${RULES(input.topic.id)}\nAnswer with JSON only: {"title": string (under 80 characters), "description": string (one sentence, under 155 characters), "slug": string (lowercase words joined by hyphens, under 50 characters), "body_markdown": string}.`;
     let user = `DATE: ${input.date}\nTOPIC: ${JSON.stringify({ use_case: input.topic.label, angle: input.topic.angle, calls: input.topic.calls })}\nFACTS: ${JSON.stringify(facts)}\nSDK:\n${sdkSummary(input.bundle)}`;
     if (task === "repair_source") user += `\n\nYOUR DRAFT:\n${JSON.stringify(input.draft)}\n\nThe checks found these problems; fix every one and keep the rest:\n- ${input.problems.join("\n- ")}`;
     return { system, user, maxOutputTokens: MAX_OUT.source, json: true, thinkingLevel: THINK.source };
   }
   if (task === "translate" || task === "repair_translate") {
-    const system = `Translate a developer article from English into ${LANG_NAME[input.lang]} for developers. Keep exactly: every heading line (same count and level, heading text translated), every code block character for character (you may translate only comment lines that start with //), every number, date, endpoint, field name, link and product name. Do not add or drop sentences. Never use these words: ${BANNED_EXAMPLES}. Do not mention human languages or translation. Answer with JSON only: {"title": string, "description": string, "body_markdown": string}.`;
+    const commentHint = product.codeMode === "rest-http" ? "comment lines that start with #" : "comment lines that start with //";
+    const extraNoAI = product.forbidAIWord ? ' NEVER write "AI", "人工知能", "生成AI", "埋め込み" (use "組み込み" or "アプリ内ボード" instead) or "グラフ" (use "依存関係マップ" instead).' : "";
+    const system = `Translate a developer article from English into ${LANG_NAME[input.lang]} for developers. Keep exactly: every heading line (same count and level, heading text translated), every code block character for character (you may translate only ${commentHint}), every number, date, endpoint, field name, link and product name. Do not add or drop sentences. Never use these words: ${banned}.${extraNoAI} Do not mention human languages or translation. Answer with JSON only: {"title": string, "description": string, "body_markdown": string}.`;
     let user = JSON.stringify({ title: input.source.title, description: input.source.description, body_markdown: input.source.body });
     if (task === "repair_translate") user += `\n\nYOUR DRAFT:\n${JSON.stringify(input.draft)}\n\nThe checks found these problems; fix every one:\n- ${input.problems.join("\n- ")}`;
     return { system, user, maxOutputTokens: MAX_OUT.translate, json: true, thinkingLevel: THINK.translate };
@@ -124,7 +165,8 @@ export function requestFor(task, input) {
     };
   }
   if (task === "social") {
-    const system = `Write one short post per channel about the article below, in ${input.lang === "en" ? "English" : LANG_NAME[input.lang]}, for developers. Each post is written fresh and must make a busy developer stop scrolling: open with the reader's problem or a short question they would recognise from their own app (not with the product name), then give one concrete outcome from the article (what their user or agent gets). Name an API call or field at most once per post, and only if it helps; plain words over method names. Each post uses a different opening and a different detail. Lengths: ${input.channels.map((c) => `${c} ${SOCIAL_LIMIT[c]}`).join("; ")}. No link and no AI label (both are added). At most one hashtag. Same rules as the article: only facts in it, never these words: ${BANNED_EXAMPLES}; no superlatives; do not mention human languages or translation. Answer with JSON only: {"posts": {${input.channels.map((c) => `"${c}": string`).join(", ")}}}.`;
+    const extraNoAI = product.forbidAIWord ? ' NEVER write "AI" or "人工知能" in the post text.' : "";
+    const system = `Write one short post per channel about the article below, in ${input.lang === "en" ? "English" : LANG_NAME[input.lang]}, for developers. Each post is written fresh and must make a busy developer stop scrolling: open with the reader's problem or a short question they would recognise from their own app (not with the product name), then give one concrete outcome from the article (what their user or agent gets). Name an API call or field at most once per post, and only if it helps; plain words over method names. Each post uses a different opening and a different detail. Lengths: ${input.channels.map((c) => `${c} ${SOCIAL_LIMIT[c]}`).join("; ")}. No link and no AI label (both are added). At most one hashtag. Same rules as the article: only facts in it, never these words: ${banned};${extraNoAI} no superlatives; do not mention human languages or translation. Answer with JSON only: {"posts": {${input.channels.map((c) => `"${c}": string`).join(", ")}}}.`;
     return { system, user: JSON.stringify({ title: input.title, body_markdown: input.body }), maxOutputTokens: MAX_OUT.social, json: true, thinkingLevel: THINK.social };
   }
   throw new Error(`unknown task ${task}`);
@@ -134,34 +176,37 @@ const parseJSON = (text, what) => {
   const t = String(text).trim().replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
   try { return JSON.parse(t); } catch { throw new Error(`the writer's ${what} was not JSON`); }
 };
-const sanitizeSlug = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+const sanitizeSlug = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 51).replace(/-+$/, "");
 const one = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 
 // ---------------------------------------------------------------- one day
 
-export async function writeDay({ contentDir, date, writer, bundle, topics, meter, dryRun = false, log = () => {} }) {
+export async function writeDay({ contentDir, date, writer, bundle, topics, meter, product, dryRun = false, log = () => {} }) {
+  const prod = product ? (typeof product === "string" ? productOf(product) : product) : (bundle?.product ?? productOf());
+  const langs = prod.langs;
   const dailyDir = join(contentDir, "daily"), dayDir = join(dailyDir, date);
   const state = loadState(contentDir);
   const all = loadItems(dailyDir);
   const day = () => all.filter((i) => i.date === date);
   const socialFile = join(dayDir, "social.json"), costFile = join(dayDir, "cost.json");
   const social = readJSON(socialFile, {});
-  const socialWanted = SOCIAL.flatMap((ch) => Object.keys(MATRIX[ch]).filter((l) => langState(state, l) === "passed").map((l) => `${ch}:${l}`));
-  const missing = LANGS.filter((l) => !day().some((i) => i.lang === l));
+  const socialWanted = SOCIAL.flatMap((ch) => Object.keys(MATRIX[ch]).filter((l) => langs.includes(l) && (prod.requireLanguageGate === false || langState(state, l) === "passed")).map((l) => `${ch}:${l}`));
+  const missing = langs.filter((l) => !day().some((i) => i.lang === l));
   const btPending = day().filter((i) => i.lang !== "en" && (i.meta.back_translation?.required && !i.meta.back_translation?.checked));
   const socialMissing = socialWanted.filter((k) => !social[k]);
-  const result = { written: [], skipped: [], cost: null };
+  const result = { written: [], skipped: [], cost: null, product: prod.id };
+  const productUsed = () => all.filter((i) => i.lang === "en" && (i.meta.product ?? "brain") === prod.id).map((i) => ({ topic: i.meta.topic, date: i.date }));
 
   if (dryRun) {
     const en = day().find((i) => i.lang === "en");
-    const topic = en ? en.meta.topic : pickTopic(topics, all.filter((i) => i.lang === "en").map((i) => ({ topic: i.meta.topic, date: i.date })), date).id;
+    const topic = en ? en.meta.topic : pickTopic(topics, productUsed(), date).id;
     const calls = missing.length + (missing.length - (missing.includes("en") ? 1 : 0)) * 2 + btPending.length * 2 + new Set(socialMissing.map((k) => k.split(":")[1])).size;
-    log(`Dry run: ${date}, topic ${topic}; would write ${missing.length ? missing.join(", ") : "nothing new"}; ${socialMissing.length} social posts; at most ${calls} writer calls, never past US$${meter.capUsd.toFixed(2)} for the day. Nothing called, nothing changed.`);
+    log(`Dry run: ${date} [${prod.id}], topic ${topic}; would write ${missing.length ? missing.join(", ") : "nothing new"}; ${socialMissing.length} social posts; at most ${calls} writer calls, never past US$${meter.capUsd.toFixed(2)} for the day. Nothing called, nothing changed.`);
     return { ...result, dryRun: true, topic, missing, socialMissing };
   }
   if (!missing.length && !btPending.length && !socialMissing.length) {
     log(`${date}: every item and post is written already; nothing to do.`);
-    recheck({ contentDir, date, bundle, state, all, log });
+    recheck({ contentDir, date, bundle, state, all, langs, productId: prod.id, log });
     return result;
   }
 
@@ -185,26 +230,27 @@ export async function writeDay({ contentDir, date, writer, bundle, topics, meter
     }
   };
   const skip = (what, e) => { result.skipped.push({ what, reason: e.message }); log(`${date} ${what}: not written (${e.message})`); };
+  const productMeta = prod.id !== "brain" ? { product: prod.id } : {};
 
   // 1. the English source
   let en = day().find((i) => i.lang === "en");
   if (!en) {
     try {
-      const topic = pickTopic(topics, all.filter((i) => i.lang === "en").map((i) => ({ topic: i.meta.topic, date: i.date })), date);
-      let draft = parseJSON(await ask("source", { topic, bundle, date }), "article");
+      const topic = pickTopic(topics, productUsed(), date);
+      let draft = parseJSON(await ask("source", { topic, bundle, date, product: prod }), "article");
       const taken = new Set(all.map((i) => i.meta.slug));
-      let slug = sanitizeSlug(draft.slug) || topic.id;
-      if (taken.has(slug)) slug = `${slug}-${date.replace(/-/g, "")}`;
+      let slug = sanitizeSlug(draft.slug) || sanitizeSlug(topic.id);
+      if (taken.has(slug)) slug = `${slug.slice(0, 42).replace(/-+$/, "")}-${date.replace(/-/g, "")}`;
       const build = (d) => ({ date, lang: "en", file: itemFile(dailyDir, date, "en"), body: String(d.body_markdown ?? ""),
-        meta: { title: one(d.title), description: one(d.description), slug, lang: "en", date, topic: topic.id, index: false, publish: false, checks: {}, back_translation: { checked: false, required: false, reason: "source article" }, published: {} } });
+        meta: { title: one(d.title), description: one(d.description), slug, lang: "en", date, topic: topic.id, ...productMeta, index: false, publish: false, checks: {}, back_translation: { checked: false, required: false, reason: "source article" }, published: {} } });
       let it = build(draft);
-      const c = checkItem(it, { bundle, languageState: { languages: { en: { state: "passed" } } } });
       const enCtx = { bundle, languageState: { languages: { en: { state: "passed" } } } };
+      const c = checkItem(it, enCtx);
       let reasons = c.reasons, cur = draft;
       for (let round = 1; reasons.length && round <= 2; round++) {
         log(`${date} en: draft failed ${reasons.length} checks; repair ${round} of 2`);
         try {
-          const d2 = parseJSON(await ask("repair_source", { topic, bundle, date, draft: cur, problems: repairProblems(reasons) }), "article");
+          const d2 = parseJSON(await ask("repair_source", { topic, bundle, date, product: prod, draft: cur, problems: repairProblems(reasons) }), "article");
           const fixed = build(d2), r2 = checkItem(fixed, enCtx).reasons;
           if (r2.length < reasons.length || (r2.length === reasons.length && r2.join() !== reasons.join())) { it = fixed; cur = d2; reasons = r2; }
         } catch (e) { if (e instanceof CostCapError) throw e; log(`${date} en: repair failed (${e.message})`); }
@@ -218,20 +264,20 @@ export async function writeDay({ contentDir, date, writer, bundle, topics, meter
   }
 
   // 2. translations
-  for (const lang of LANGS.filter((l) => l !== "en" && !day().some((i) => i.lang === l))) {
+  for (const lang of langs.filter((l) => l !== "en" && !day().some((i) => i.lang === l))) {
     try {
       const source = { title: en.meta.title, description: en.meta.description, body: en.body };
-      let draft = parseJSON(await ask("translate", { lang, source }), "translation");
+      let draft = parseJSON(await ask("translate", { lang, source, product: prod }), "translation");
       const build = (d) => ({ date, lang, file: itemFile(dailyDir, date, lang), body: String(d.body_markdown ?? ""),
-        meta: { title: one(d.title), description: one(d.description), slug: en.meta.slug, lang, date, topic: en.meta.topic, source: "en", index: false, publish: false, checks: {}, published: {} } });
+        meta: { title: one(d.title), description: one(d.description), slug: en.meta.slug, lang, date, topic: en.meta.topic, ...productMeta, source: "en", index: false, publish: false, checks: {}, published: {} } });
       let it = build(draft);
       const ctx = { bundle, languageState: { languages: { [lang]: { state: "passed" } } }, source: en };
       const firstProblems = checkItem({ ...it, meta: { ...it.meta, back_translation: { checked: false, required: false } } }, ctx).reasons;
       if (firstProblems.length) {
         log(`${date} ${lang}: first draft failed ${firstProblems.length} checks; one repair`);
-        try { const fixed = build(parseJSON(await ask("repair_translate", { lang, source, draft, problems: firstProblems }), "translation")); if (checkItem({ ...fixed, meta: { ...fixed.meta, back_translation: { checked: false, required: false } } }, ctx).reasons.length < firstProblems.length) it = fixed; } catch (e) { if (e instanceof CostCapError) throw e; log(`${date} ${lang}: repair failed (${e.message})`); }
+        try { const fixed = build(parseJSON(await ask("repair_translate", { lang, source, product: prod, draft, problems: firstProblems }), "translation")); if (checkItem({ ...fixed, meta: { ...fixed.meta, back_translation: { checked: false, required: false } } }, ctx).reasons.length < firstProblems.length) it = fixed; } catch (e) { if (e instanceof CostCapError) throw e; log(`${date} ${lang}: repair failed (${e.message})`); }
       }
-      const history = all.filter((i) => i.lang === lang && i.date < date);
+      const history = all.filter((i) => i.lang === lang && (i.meta.product ?? "brain") === prod.id && i.date < date);
       it.meta.back_translation = needsBackTranslation(history) ? { checked: false, required: true } : { checked: false, required: false, reason: "spot check: not this one" };
       writeIfChanged(it.file, itemText(it.meta, it.body));
       all.push(it); result.written.push(lang);
@@ -244,8 +290,8 @@ export async function writeDay({ contentDir, date, writer, bundle, topics, meter
   // 3. back-translation checks that are due
   if (!meter.stopped) for (const it of day().filter((i) => i.lang !== "en" && i.meta.back_translation?.required && !i.meta.back_translation?.checked)) {
     try {
-      const back = await ask("back", { lang: it.lang, text: proseOnly(it.body) });
-      const s = parseJSON(await ask("score", { source: proseOnly(en.body), back }), "score");
+      const back = await ask("back", { lang: it.lang, text: proseOnly(it.body), product: prod });
+      const s = parseJSON(await ask("score", { source: proseOnly(en.body), back, product: prod }), "score");
       const score = Number(s.score);
       const pass = Boolean(s.same_meaning) && Number.isFinite(score) && score >= BACK_PASS_SCORE;
       updateItem(it, { back_translation: { checked: true, required: true, pass, score: Number.isFinite(score) ? score : null, on: date, differences: (s.differences ?? []).slice(0, 3).map((d) => one(d).slice(0, 160)) } });
@@ -255,7 +301,7 @@ export async function writeDay({ contentDir, date, writer, bundle, topics, meter
     }
   }
 
-  // 4. social posts, fresh per channel and language, only for languages whose gate passed
+  // 4. social posts, fresh per channel and language, only for languages whose gate passed (or when product has no language gate)
   const hashes = loadHashes(contentDir);
   const byLang = {};
   for (const k of socialWanted.filter((k) => !social[k])) { const [ch, l] = k.split(":"); (byLang[l] ??= []).push(ch); }
@@ -264,7 +310,7 @@ export async function writeDay({ contentDir, date, writer, bundle, topics, meter
     const it = day().find((i) => i.lang === lang);
     if (!it) continue;
     try {
-      const out = parseJSON(await ask("social", { lang, channels, date, slug: it.meta.slug, title: it.meta.title, body: it.body }), "posts");
+      const out = parseJSON(await ask("social", { lang, channels, date, slug: it.meta.slug, title: it.meta.title, body: it.body, product: prod }), "posts");
       for (const ch of channels) {
         const core = one(out.posts?.[ch]);
         const url = pageUrl(lang, it.meta.slug);
@@ -283,21 +329,21 @@ export async function writeDay({ contentDir, date, writer, bundle, topics, meter
     }
   }
 
-  recheck({ contentDir, date, bundle, state, all, log });
+  recheck({ contentDir, date, bundle, state, all, langs, productId: prod.id, log });
   if (meter.stopped || result.skipped.some((s) => /cost cap/.test(s.reason))) log(`${date}: stopped at the cost cap (US$${meter.spentUsd.toFixed(4)} of US$${meter.capUsd.toFixed(2)}). A rerun today continues within what is left.`);
   return result;
 }
 
-/** Runs every check on the day's items, stores the results, and sets `index` on every item of each language. */
-function recheck({ date, bundle, state, all, log }) {
+/** Runs every check on the day's items, stores the results, and sets `index` on every item of each language for that product. */
+function recheck({ date, bundle, state, all, langs = LANGS, productId = "brain", log }) {
   const en = all.find((i) => i.date === date && i.lang === "en");
   for (const it of all.filter((i) => i.date === date)) {
     const c = checkItem(it, { bundle, languageState: state, source: en, titles: titlesBefore(all, it) });
     updateItem(it, { checks: c, publish: c.pass });
     log(`${c.pass ? "ok  " : "HELD"} ${date} ${it.lang}${c.pass ? "" : `: ${c.reasons.join("; ")}`}`);
   }
-  for (const lang of LANGS) {
-    const items = all.filter((i) => i.lang === lang);
+  for (const lang of langs) {
+    const items = all.filter((i) => i.lang === lang && (i.meta.product ?? "brain") === productId);
     const open = lang === "en" || languageIndexable(items);
     for (const it of items) {
       const b = it.meta.back_translation ?? {};
@@ -314,9 +360,21 @@ async function main() {
   const date = process.env.TODAY || today();
   const dryRun = process.env.DRY_RUN === "1";
   const summary = (s) => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${s}\n`, { flag: "a" }); };
-  const topicsFile = existsSync(join(contentDir, "topics.json")) ? join(contentDir, "topics.json") : join(CONTENT_DIR, "topics.json");
+  // If today already has an English source, keep its product so a rerun mid-day never switches products.
+  const existingEnFile = itemFile(join(contentDir, "daily"), date, "en");
+  let prod;
+  if (existsSync(existingEnFile)) {
+    const existing = parseArticle(readFileSync(existingEnFile, "utf8"), existingEnFile);
+    prod = productOf(existing.meta.product);
+  } else {
+    prod = productForDate(date, process.env);
+  }
+  const overrideTopics = prod.id === "brain"
+    ? join(contentDir, "topics.json")
+    : join(contentDir, "products", prod.id, "topics.json");
+  const topicsFile = existsSync(overrideTopics) ? overrideTopics : prod.topicsFile(REPO);
   const topics = JSON.parse(readFileSync(topicsFile, "utf8")).topics;
-  const bundle = loadBundle(REPO);
+  const bundle = loadProductBundle(REPO, prod.id);
   const model = process.env.DAILY_WRITER_MODEL || DEFAULT_WRITER_MODEL;
   const prices = pricesFor(model, process.env);
   const meter = new CostMeter({ capUsd: DAILY_CAP_USD, inPerM: prices.inPerM, outPerM: prices.outPerM });
@@ -329,7 +387,7 @@ async function main() {
     summary("::warning::GEMINI_API_KEY is not set: no article written today (content/README.md, owner steps).");
     return;
   } else writer = geminiWriter({ apiKey: process.env.GEMINI_API_KEY, model, thinkingLevel: process.env.DAILY_WRITER_THINKING_LEVEL || undefined, pricesExplicit: prices.explicit });
-  const r = await writeDay({ contentDir, date, writer, bundle, topics, meter, dryRun, log: summary });
+  const r = await writeDay({ contentDir, date, writer, bundle, topics, meter, product: prod, dryRun, log: summary });
   if (r.cost) summary(`Writer cost today: US$${r.cost.spent_usd.toFixed(4)} of US$${r.cost.cap_usd.toFixed(2)} (${r.cost.calls} calls).`);
 }
 

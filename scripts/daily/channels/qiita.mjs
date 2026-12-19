@@ -1,5 +1,6 @@
 // Qiita API v2: POST /api/v2/items with a Bearer token (scope write_qiita). No canonical field: the body links back.
 import { call, jsonHeaders } from "./http.mjs";
+import { productOf } from "../products.mjs";
 import { needs, secretFor, articleBody, cacheOf } from "./base.mjs";
 
 const API = "https://qiita.com/api/v2";
@@ -14,7 +15,7 @@ export default {
   },
   async post(ctx) {
     const { t, headers } = auth(ctx);
-    const tags = ["TypeScript", "AI", "AIエージェント"].map((name) => ({ name, versions: [] }));
+    const tags = productOf(ctx.item.meta.product).tags.qiita.map((name) => ({ name, versions: [] }));
     const made = (await call(ctx.fetch, `${API}/items`, { method: "POST", headers, body: JSON.stringify({ title: ctx.item.meta.title, body: articleBody(ctx), tags, private: false, tweet: false }) }, [t])).json();
     if (!made?.url) throw new Error("Qiita answered without a URL");
     return { url: made.url, id: made.id };

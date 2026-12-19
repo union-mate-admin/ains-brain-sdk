@@ -121,7 +121,60 @@ function storyOf(bundle, topic) {
   return page.case ? bundle.resolve(`use_cases#${page.case}`) : page.story;
 }
 
-function fakeSource({ topic, bundle, date }) {
+const PM_SENTENCES = [
+  "Project Mate gives every worker and teammate one shared board over HTTP.",
+  "Each agent sends AINS-Actor and AINS-Session headers so every change lands in history with clear attribution.",
+  "Calling POST /tracker/v1/items/assign-next hands a worker one exclusive item under a 900-second lease.",
+  "While an item is held, only the holder may change its fields, while anyone else may still read or comment.",
+  "Every edit by the holder restarts the lease, and POST /tracker/v1/items/{id}/assign/renew keeps a quiet worker covered.",
+  "If a worker stops renewing, the hold becomes stale and waits through the 300-second grace window before another worker takes it.",
+  "Before letting go, the holder saves a hand-off note up to 2,000 characters and releases the item.",
+  "Every update sends expected_version so a stale write answers 409 version_conflict instead of overwriting newer edits.",
+  "Sending Idempotency-Key keeps write retries safe across 24 hours without duplicate items or double billing.",
+  "Setting status to done ends the hold immediately, with no separate release call required.",
+  "Teams can open the same boards in the console with owner and member roles, verified work-domain rules and 7-day email invites.",
+  "Conditional polling with If-None-Match refreshes visible boards every 15 seconds while 304 Not Modified checks cost US$0.",
+];
+
+function fakeProjectMateSource({ topic, bundle }) {
+  const slug = topic.id;
+  const api = bundle.product?.apiBase ?? "https://projects.ai-no-te.io";
+  const cta = bundle.product?.ctaUrl(slug) ?? `${SITE}/?product=project-mate&ref=blog-${slug}`;
+  const para = (n, off) => Array.from({ length: n }, (_, i) => PM_SENTENCES[(i + off) % PM_SENTENCES.length]).join(" ");
+  const bash = [
+    "# Use a free test key from the console",
+    "export AINS_API_KEY=ainsb_test_demo",
+    "",
+    `curl -X POST "${api}/tracker/v1/projects" \\`,
+    '  -H "Authorization: Bearer $AINS_API_KEY" \\',
+    '  -H "Idempotency-Key: $(uuidgen)" \\',
+    '  -H "Content-Type: application/json" \\',
+    '  -d \'{"key":"DEMO","name":"Demo board"}\'',
+    "",
+    `curl -X POST "${api}/tracker/v1/items/assign-next" \\`,
+    '  -H "Authorization: Bearer $AINS_API_KEY" \\',
+    '  -H "AINS-Actor: worker-agent" \\',
+    '  -H "AINS-Session: run-1" \\',
+    '  -H "Content-Type: application/json" \\',
+    '  -d \'{"filter":{"project_id":"DEMO"}}\'',
+  ].join("\n");
+  const json = JSON.stringify({
+    item: { id: "DEMO-1", project_id: "DEMO", title: "Verify release checklist", status: "backlog", priority: "high", version: 41720913 },
+    assignment: { assignee: "worker-agent", session: "run-1", lease_until: "2026-12-17T10:30:00Z", state: "active" },
+  }, null, 2);
+  const body = [
+    `${topic.angle} ${para(8, 0)}`,
+    `## Why naive coordination fails\n\n${para(10, 2)}`,
+    `## How Project Mate handles it\n\n${para(10, 4)}`,
+    `## Running the calls\n\n\`\`\`bash\n${bash}\n\`\`\`\n\n\`\`\`json\n${json}\n\`\`\`\n\n${para(6, 6)}`,
+    `## Try it\n\n${para(8, 8)} ${cta}`,
+  ].join("\n\n");
+  return { title: `Project Mate: ${topic.angle_title}`, description: `${topic.angle_title} with shared boards and safe writes.`, slug, body_markdown: body };
+}
+
+function fakeSource(input) {
+  if (input.bundle?.codeMode === "rest-http" || input.product?.codeMode === "rest-http") return fakeProjectMateSource(input);
+  const { topic, bundle } = input;
   const s = storyOf(bundle, topic);
   const slug = topic.id;
   const para = (n, off) => Array.from({ length: n }, (_, i) => SENTENCES[(i + off) % SENTENCES.length]).join(" ");

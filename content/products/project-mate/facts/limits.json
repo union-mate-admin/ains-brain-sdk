@@ -1,0 +1,92 @@
+{
+  "about": "Project Mate service and gateway limits copied from console shared/limits.json plus verified shipped embed, live polling and invite limits.",
+  "request": {
+    "body_max_bytes": 65536,
+    "body_max_kib": 64,
+    "idempotency_key_max_chars": 200,
+    "idempotency_window_hours": 24
+  },
+  "throttle": {
+    "per_second": 50,
+    "burst": 200,
+    "export_per_account_minute": 6
+  },
+  "lease": {
+    "default_seconds": 900,
+    "default_minutes": 15,
+    "max_seconds": 86400,
+    "max_hours": 24,
+    "grace_seconds": 300,
+    "grace_minutes": 5
+  },
+  "identifiers": {
+    "workspace_max_chars": 128,
+    "workspace_default": "default",
+    "actor_max_chars": 64,
+    "actor_kinds": [
+      "agent",
+      "person"
+    ],
+    "actor_reserved_prefixes": [
+      "key:",
+      "system:"
+    ],
+    "session_max_chars": 128,
+    "handoff_note_max_chars": 2000,
+    "takeover_reason_max_chars": 200,
+    "error_message_max_chars": 200,
+    "list_limit_default": 50,
+    "list_limit_max": 200
+  },
+  "sandbox": {
+    "life_seconds": 86400,
+    "life_hours": 24,
+    "max_workspaces_per_key": 3,
+    "max_projects_per_workspace": 5,
+    "max_items_per_workspace": 200,
+    "max_comments_per_workspace": 500,
+    "max_sessions_per_workspace": 20,
+    "proposed_per_minute": 20,
+    "proposed_per_day": 1000,
+    "test_key_expiry_max_days": 90
+  },
+  "embed": {
+    "max_allowed_origins_per_key": 10,
+    "token_ttl_min_seconds": 30,
+    "token_ttl_default_seconds": 120,
+    "token_ttl_max_seconds": 600,
+    "session_max_minutes": 30,
+    "console_session_minutes": 15,
+    "live_poll_seconds": 15,
+    "proposed_calls_per_second": 20,
+    "proposed_session_per_embed_minute": 30,
+    "proposed_session_per_ip_minute": 60
+  },
+  "team": {
+    "invite_expiry_days": 7,
+    "roles": [
+      "owner",
+      "member"
+    ]
+  },
+  "billing": {
+    "credit_min_usd": 20,
+    "credit_max_usd": 10000
+  },
+  "error_codes": [
+    "invalid_request",
+    "forbidden",
+    "not_found",
+    "conflict",
+    "version_conflict",
+    "precondition_failed",
+    "too_large",
+    "rate_limited"
+  ],
+  "error_data_states": [
+    "active",
+    "stale",
+    "ended",
+    "gone"
+  ]
+}

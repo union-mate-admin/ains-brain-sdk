@@ -1,12 +1,16 @@
-// The facts bundle the writer may use, read mechanically: every number, endpoint and field name in content/facts
-// (the site's facts, use-case stories, evidence, prices and the OpenAPI spec), and the SDK's public surface read from
-// this repository's own TypeScript source (ts/src/index.ts). The checks compare an article against this, nothing else.
+// The facts bundle the writer may use, read mechanically: every number, endpoint and field name in a product's facts
+// folder (and, for AINS Brain, the SDK's public surface read from ts/src/index.ts). The checks compare an article
+// against this, nothing else.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { productOf } from "./products.mjs";
 
 const FILES = {
   features: "features.json", use_cases: "use_cases.json", evidence: "use_cases.evidence.json", pages: "use_case_pages.json",
   prices: "prices.json", cost: "cost_examples.json", derived: "derived.json", openapi: "openapi.v1.json",
+};
+const PROJECT_MATE_FILES = {
+  product: "product.json", prices: "prices.json", limits: "limits.json", openapi: "openapi.tracker.json",
 };
 
 // A number as written: a date or time, a number with thousands separators, or a plain number. Not one glued to a
@@ -123,5 +127,125 @@ export function loadBundle(repo, factsDir = join(repo, "content", "facts")) {
   };
   const numberOk = (token) => readings(token).some((r) => numbers.has(r));
   const endpointOk = (method, path) => endpoints.some((e) => e.re.test(path) && (!method || e.method === method));
-  return { raw, sdk, numbers, numberOk, fields, endpoints, endpointOk, schemaProps: props, resolve, files: readdirSync(factsDir) };
+  const product = productOf("brain");
+  return { raw, sdk, numbers, numberOk, fields, endpoints, endpointOk, schemaProps: props, resolve, files: readdirSync(factsDir), product, codeMode: product.codeMode };
+}
+
+function walkSchemaProps(node, jsonKeys, fields) {
+  if (!node || typeof node !== "object") return;
+  if (node.properties && typeof node.properties === "object") {
+    for (const [k, v] of Object.entries(node.properties)) {
+      jsonKeys.add(k);
+      fields.add(k);
+      walkSchemaProps(v, jsonKeys, fields);
+    }
+  }
+  if (Array.isArray(node.enum)) for (const v of node.enum) fields.add(String(v));
+  if (node.items) walkSchemaProps(node.items, jsonKeys, fields);
+  for (const k of ["anyOf", "oneOf", "allOf"]) if (Array.isArray(node[k])) for (const x of node[k]) walkSchemaProps(x, jsonKeys, fields);
+}
+
+function compactPathSpec(path, ops) {
+  const methods = {};
+  for (const [m, op] of Object.entries(ops ?? {})) {
+    if (!/^(get|post|put|patch|delete)$/.test(m)) continue;
+    const reqRef = op.requestBody?.content?.["application/json"]?.schema?.$ref;
+    const resCodes = Object.keys(op.responses ?? {}).filter((c) => /^\d{3}$/.test(c));
+    methods[m.toUpperCase()] = {
+      operationId: op.operationId,
+      summary: op.summary,
+      charged: op["x-charged-as"] ?? "free",
+      query: (op.parameters ?? []).filter((p) => p.in === "query").map((p) => p.name),
+      request_schema: reqRef ? reqRef.split("/").at(-1) : null,
+      responses: resCodes,
+    };
+  }
+  return { path, methods };
+}
+
+/** Loads the verified facts bundle for any product in products.mjs ("brain" or "project-mate"). */
+export function loadProductBundle(repo, productId = "brain", factsDir) {
+  const product = productOf(productId);
+  if (product.id === "brain") return loadBundle(repo, factsDir ?? product.factsDir(repo));
+  const dir = factsDir ?? product.factsDir(repo);
+  const raw = Object.fromEntries(Object.entries(PROJECT_MATE_FILES).map(([k, f]) => [k, JSON.parse(readFileSync(join(dir, f), "utf8"))]));
+
+  const numbers = new Set();
+  const addNum = (v) => {
+    for (const t of numberTokens(v)) for (const r of readings(t)) { numbers.add(r); if (DATE.test(r)) numbers.add(r.slice(0, 10)); }
+    if (typeof v === "number") numbers.add(String(v));
+  };
+  for (const v of Object.values(raw)) walk(v, (x, kind) => { if (kind === "value") addNum(x); });
+
+  const fields = new Set();
+  const jsonKeys = new Set();
+  const schemas = raw.openapi.components?.schemas ?? {};
+  const props = {};
+  for (const [name, s] of Object.entries(schemas)) {
+    props[name] = new Set(Object.keys(s.properties ?? {}));
+    walkSchemaProps(s, jsonKeys, fields);
+  }
+  for (const p of Object.values(raw.openapi.components?.parameters ?? {})) {
+    if (p?.name) fields.add(String(p.name));
+  }
+  const endpoints = [];
+  for (const [path, ops] of Object.entries(raw.openapi.paths ?? {})) {
+    const re = new RegExp(`^${path.replace(/[.]/g, "\\.").replace(/\{[^}]+\}/g, "[^/?#\\s]+")}$`);
+    for (const [method, op] of Object.entries(ops)) {
+      if (!/^(get|post|put|patch|delete)$/.test(method)) continue;
+      endpoints.push({ method: method.toUpperCase(), path, re, summary: op.summary ?? "", operationId: op.operationId ?? "" });
+      for (const param of op.parameters ?? []) {
+        if (param?.name) {
+          fields.add(String(param.name));
+          if (param.in === "query") jsonKeys.add(String(param.name));
+        }
+      }
+    }
+  }
+  // Verified names from product.json / limits.json / prices.json (MCP tools, error codes/details, embed tokens/events/commands, ops).
+  for (const list of [
+    raw.product.statuses, raw.product.priorities, raw.product.headers,
+    raw.product.mcp?.tools, raw.product.mcp?.free_methods,
+    raw.product.embed?.views, raw.product.embed?.sdk_functions, raw.product.embed?.handle_methods,
+    raw.product.embed?.events, raw.product.embed?.commands, raw.product.embed?.theme_tokens,
+    raw.product.error_details, raw.limits.error_codes, raw.limits.error_data_states,
+    raw.limits.identifiers?.actor_kinds, raw.limits.team?.roles,
+    Object.keys(raw.prices.ops ?? {}),
+  ]) {
+    for (const v of list ?? []) fields.add(String(v));
+  }
+  // Well-known MCP, JSON literal & workspace values referenced across docs
+  for (const extra of ["stale_only", "open", "default", "release", "keep", "gone", "expired", "released", "assigned", "order", "asc", "desc", "autoHeight", "embedId", "getAuthToken", "host", "theme", "itemId", "view", "options", "mcpServers", "tracker", "true", "false", "null", "ainsb_test_", "ainsb_live_", "trk_em_"]) {
+    fields.add(extra);
+  }
+  const sdkExports = new Set([
+    ...(raw.product.embed?.sdk_functions ?? []),
+    ...(raw.product.embed?.handle_methods ?? []),
+    "TrackerEmbed", "window", "curl", "jq", "uuidgen",
+  ]);
+  const sdk = {
+    exports: sdkExports,
+    methods: Object.assign(new Set(), { info: new Map() }),
+    optionKeys: new Set(),
+    identifiers: new Set(fields),
+    typeToSchema: {},
+    clientOptions: new Set(),
+    requestOptions: new Set(),
+    classes: new Set(),
+  };
+
+  const resolve = (ref) => {
+    const [file, id = ""] = ref.split("#");
+    switch (file) {
+      case "product": return id ? (raw.product.features?.[id] ?? raw.product[id]) : raw.product.overview;
+      case "prices": return id ? (raw.prices.ops?.[id] ?? raw.prices[id]) : raw.prices;
+      case "limits": return id ? (raw.limits[id] ?? raw.limits.service?.[id] ?? raw.limits.gateway?.[id]) : raw.limits;
+      case "mcp": return id ? (raw.product.mcp?.toolInfo?.[id] ? { tool: id, charged: raw.product.mcp.toolInfo[id][0], summary: raw.product.mcp.toolInfo[id][1] } : undefined) : raw.product.mcp;
+      case "openapi": return id && raw.openapi.paths?.[id] ? compactPathSpec(id, raw.openapi.paths[id]) : undefined;
+      default: return undefined;
+    }
+  };
+  const numberOk = (token) => readings(token).some((r) => numbers.has(r));
+  const endpointOk = (method, path) => endpoints.some((e) => e.re.test(path) && (!method || e.method === method));
+  return { raw, sdk, numbers, numberOk, fields, jsonKeys, endpoints, endpointOk, schemaProps: props, resolve, files: readdirSync(dir), product, codeMode: product.codeMode };
 }
