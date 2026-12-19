@@ -1,5 +1,7 @@
 # AINS Brain MCP Server (`ains-brain-mcp`)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-union-mate-ains-brain-sdk-718c3730/badge.svg)](https://www.tensorblock.co/mcp/servers/github-union-mate-ains-brain-sdk-718c3730)
+
 [![AINS Brain MCP server](https://glama.ai/mcp/servers/union-mate/ains-brain-sdk/badges/score.svg)](https://glama.ai/mcp/servers/union-mate/ains-brain-sdk)
 
 Official **Model Context Protocol (MCP)** server for [AINS Brain](https://brain.ai-no-te.io) — dated long-term memory for AI agents with verbatim sources, point-in-time `as_of` recall, explicit corrections (`update` vs `never_true`), and 1-call GDPR export/delete.
