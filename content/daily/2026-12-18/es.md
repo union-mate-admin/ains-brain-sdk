@@ -10,7 +10,7 @@ index: false
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":1,"on":"2026-12-18","differences":[]}
-published: {}
+published: {"devto":{"url":"https://dev.to/union_mate/recuperar-hechos-con-asof-en-una-aplicacion-de-compania-de-ia-3j71","at":"2026-12-18"}}
 ---
 
 ## A Shift in Daily Habits
