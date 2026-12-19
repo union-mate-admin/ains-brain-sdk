@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Your assistant preps a sales rep with an old customer contact? AINS Brain replaces stale records with fresh observations while keeping timestamps so agents retrieve the active person.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/sales-call-notes-store-recall?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Does your automated assistant brief sales reps using outdated notes after an account contact changes? When call notes lack timestamps tied directly to discrete facts, older names linger. AINS Brain stores dated facts so agents query active details or use the as_of parameter to inspect earlier account states. #Dev\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/sales-call-notes-store-recall?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Old contact pulled from sales notes? AINS Brain supersedes stale facts with new timestamps so your agent briefs reps with who is active today.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/sales-call-notes-store-recall?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "The account's primary contact changed in September, but your sales rep's briefing assistant pulls the old contact from February. When systems store call notes as undated narrative fragments, assistants cannot tell which detail represents current reality. With AINS Brain, POST /v1/memories tracks dated facts per end user. When a new contact is recorded, the older fact moves to history. Your agent queries active facts or uses the as_of parameter to inspect the account state during any prior period, returning source sentences alongside exact timestamps.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/sales-call-notes-store-recall?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "顧客の担当者変更があったのに、自動アシスタントが古い連絡先を参照していませんか？通話メモを日付付きの事実として保持すれば、新しい情報が古い記録を置き換え、エージェントは常に現在の実態を把握できます。 #開発者\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/sales-call-notes-store-recall?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "顧客情報が更新されたのに古いメモを参照していませんか？AINS Brainなら発言日時付きで事実を保存し、現在の連絡先だけを正確に取得できます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/sales-call-notes-store-recall?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "通話ログが増えるにつれて、エージェントが過去の古い顧客データを引き出して誤った案内をしてしまうことはありませんか？ AINS BrainのAPIを使えば、テキストを発言日時とともに事実として保存できます。新しい事実が保存されると古い記録は自動で置き換えられつつ履歴に残るため、常に現在アクティブな事実を取得できます。さらにas_ofパラメータを指定すれば、過去の特定時点での状態も正確に再現可能です。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/sales-call-notes-store-recall?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Nennt Ihr Assistent noch den alten Ansprechpartner aus Notizen vom Februar, obwohl im September gewechselt wurde? Speichern Sie Notizen mit Zeitstempel: Neuere Fakten ersetzen alte, behalten die Historie aber bei. Eine Abfrage liefert sofort den aktuellen Kontakt samt Quellensatz zurück. #Softwareentwicklung\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/sales-call-notes-store-recall?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Bereitet Ihr interner Assistent Mitarbeiter mit veralteten Kontaktdaten auf Kundengespräche vor, weil Notizen ohne Zeitbezug abgelegt wurden? Wenn Gesprächsnotizen als undatierte Texte vorliegen, kann Software nicht wissen, welcher Ansprechpartner heute noch stimmt. Mit AINS Brain speichern Sie Aussagen mit Zeitstempel. Ein neuerer Fakt zu einem Thema ersetzt den älteren, während der frühere Eintrag im Verlauf bleibt. Über den Parameter as_of lässt sich zudem exakt abfragen, welcher Zustand zu einem früheren Datum galt – inklusive Quellsatz und Zeitpunkt der Äußerung.\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/sales-call-notes-store-recall?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Votre agent ressort-il un ancien contact au lieu de l'interlocuteur actuel ? En horodatant chaque phrase avec occurred_at via AINS Brain, les faits récents remplacent les anciens tout en gardant l'historique complet. Votre application interroge l'état actuel ou passé d'un compte client en direct.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/sales-call-notes-store-recall?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Vos notes de réunions s'accumulent et votre assistant prépare vos équipes avec des faits obsolètes ? Quand un contact change au fil des mois, une recherche textuelle classique mélange souvent passé et présent. Avec l'API AINS Brain, chaque affirmation d'un appel est enregistrée avec sa date d'origine. Les nouveaux faits remplacent les anciens, sans effacer l'historique. Votre agent peut ainsi poser une question simple pour obtenir le fait actif aujourd'hui, ou utiliser le paramètre as_of pour inspecter l'état exact du compte à une date antérieure. #CRM\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/sales-call-notes-store-recall?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "통화 메모가 쌓여 고객사 담당자 변경을 놓치고 있나요? AINS Brain 메모리 API는 시점별 팩트를 저장해 현재 유효한 연락처만 반환합니다.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/sales-call-notes-store-recall?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "통화 메모는 계속 쌓이는데 에이전트가 예전 담당자 정보로 브리핑을 준비하나요? 단순 텍스트 대신 발생 시점과 함께 기록하면 새 정보가 이전 팩트를 대체합니다. 특정 과거 시점의 기록이 필요할 때도 as_of 매개변수를 활용해 당시 유효했던 상태를 정확하게 조회할 수 있습니다. #개발자\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/sales-call-notes-store-recall?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tu asistente prepara a ventas con contactos desactualizados porque no distingue notas viejas de las nuevas? AINS Brain vincula marcas de tiempo a datos concretos. Al consultar con el parámetro as_of, obtienes el contacto exacto que era válido en esa fecha histórica sin mezclarlo con la realidad actual.\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/sales-call-notes-store-recall?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Seu assistente ainda passa contatos desatualizados antes de uma reunião de vendas? Com o AINS Brain, você registra cada nota com data e usa o parâmetro as_of para recuperar apenas os fatos que eram reais naquele momento ou hoje, sem misturar passado e presente. #Dev\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/sales-call-notes-store-recall?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
