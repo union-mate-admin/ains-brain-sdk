@@ -6,7 +6,7 @@ lang: "de"
 date: "2026-12-11"
 topic: "support-agent-store-recall"
 source: "en"
-index: false
+index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":0.98,"on":"2026-12-11","differences":["Comments in the TypeScript code sample are written in German instead of English."]}

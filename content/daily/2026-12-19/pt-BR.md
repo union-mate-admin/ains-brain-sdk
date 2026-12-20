@@ -6,7 +6,7 @@ lang: "pt-BR"
 date: "2026-12-19"
 topic: "sales-call-notes-store-recall"
 source: "en"
-index: false
+index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":1,"on":"2026-12-19","differences":[]}

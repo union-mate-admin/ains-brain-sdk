@@ -6,7 +6,7 @@ lang: "fr"
 date: "2026-12-12"
 topic: "ai-tutor-test-key"
 source: "en"
-index: false
+index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":0.98,"on":"2026-12-12","differences":["Code comments in the TypeScript sample are in French instead of English in BACK."]}

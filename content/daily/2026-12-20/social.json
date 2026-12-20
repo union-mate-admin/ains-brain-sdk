@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Your player changed their class, but your NPC still treats them like their old role? Query past dates with as_of in AINS Brain to get facts true at that specific point in time.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-as-of-test-key?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Did your player switch from ranger to mage, but your quest NPC still offers them bows? Temporal desync happens when past states linger without boundaries. With AINS Brain, pass an as_of timestamp to recall what was true on that date, keeping historical story dialogue separate from current gameplay without overwriting profile history. #GameDev\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-as-of-test-key?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Player changed class, but your NPC keeps talking to their old role? Query exact dates using as_of in AINS Brain to get facts true back then.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-as-of-test-key?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "Does your game NPC mix up past player choices with current status? When a player switches classes months into a campaign, dialogue logic relying on static profiles often breaks: NPCs either treat them by outdated past roles or forget their history entirely if records are overwritten. AINS Brain stores dated facts about each user. By setting the as_of parameter, you can inspect what was true at a specific past point in time. Your NPC can recount archery feats from an earlier quest arc while offering spells for the player's active mage role today, without confusing the two.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-as-of-test-key?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "プレイヤーが途中で職業を変えたのに、NPCが昔のクラスのまま話しかけていませんか？ AINS Brainなら日付付きの事実を保持できるため、現在の状態だけでなく過去の特定時点の記憶も正確に取得可能です。上書きで昔の活躍を失うことなく、時系列に沿った会話をエージェントに実装できます。カード登録不要のテストキーでサンドボックスを試せます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/game-npc-memory-as-of-test-key?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "キャラが転職したのにNPCが昔の職業のまま話していませんか？ AINS Brainのas_ofを指定すれば、過去の時点の事実を正確に想起できます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/game-npc-memory-as-of-test-key?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "途中でクラスを変更したプレイヤーに対して、NPCが昔の職業向けのセリフを返してしまうことはありませんか？プロファイルを上書きすると過去の冒険の記録が消え、そのまま残すと現在の状況と混同してしまいます。 AINS Brainは各ユーザーに関する日付付きの事実を記録します。`as_of`を指定して想起することで、指定日時点の事実を取得し、回想シーンでも現在の役割と混ざらずに過去の活躍に触れられます。クレジットカード不要のテストキーを使い、安全なサンドボックスで動作を確認できます。 #ゲーム開発\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/game-npc-memory-as-of-test-key?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Begrüßt dein NPC den Spieler noch als Waldläufer, obwohl er längst Magier ist? Statische Fakten machen alte Dialoge kaputt. Mit dem Parameter as_of holt dein Agent den Zustand zu einem exakten vergangenen Datum zurück – alte Quests bleiben logisch, ohne aktuelle Rollen zu überschreiben. Kostenlos in einer Sandbox testbar. #Gamedev\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/game-npc-memory-as-of-test-key?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Was passiert mit deinen NPC-Dialogen, wenn ein Spieler nach Monaten die Charakterklasse wechselt? Überschreibst du Fakten, vergisst der NPC frühere Taten. Lässt du alles stehen, bietet der Händler plötzlich Stäbe statt Bögen an. Mit AINS Brain speicherst du datierte Fakten über Endbenutzer. Über den Parameter as_of fragt dein Agent ab, was zu einem bestimmten Zeitpunkt galt. So erinnert sich ein Wirt präzise an frühere Quests im Frühling, während er heute auf die neue Klasse reagiert. Testschlüssel ermöglichen das Prüfen in einer Sandbox ganz ohne Kreditkarte.\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/game-npc-memory-as-of-test-key?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Un joueur change de classe en jeu, mais votre PNJ lui parle encore de son ancien rôle ? Avec AINS Brain et le paramètre as_of, interrogez précisément ce qui était vrai à une date passée sans écraser l'état actuel. Vos agents gèrent enfin flashbacks et évolutions sans mélanger les faits. Clés de test gratuites en sandbox. #Gamedev\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/game-npc-memory-as-of-test-key?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Votre joueur a commencé l'aventure comme rôdeur en mars, puis est devenu mage en octobre. Pourtant, vos PNJ continuent de lui proposer des arcs au lieu de bâtons, ou oublient complètement son passé si vous écrasez son profil. Pour garder la cohérence d'un dialogue lors d'un flashback ou d'une quête passée, un agent doit isoler les faits selon la chronologie du jeu. Dans AINS Brain, le paramètre as_of permet d'interroger la mémoire à une date précise. Votre PNJ retrouve ainsi la classe passée pour une scène rétroactive, tout en connaissant le rôle actuel lors d'une visite à la taverne.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/game-npc-memory-as-of-test-key?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "전직한 유저에게 NPC가 여전히 예전 직업으로 말 건네나요? as_of로 특정 시점의 사실을 조회해 과거와 현재를 혼동하지 않는 대화를 구현할 수 있습니다.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/game-npc-memory-as-of-test-key?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "퀘스트 중간에 유저가 마법사로 전직했는데, NPC는 과거 기록만 보고 활을 건네거나 반대로 예전 활약을 완전히 잊어버리곤 합니다. AINS Brain은 시간에 따라 사실을 보존합니다. recall 호출 시 과거 날짜를 지정하면 당시 시점의 상태를 가져오므로, 에이전트가 현재 직업과 혼동하지 않고 과거 행적을 정확히 언급할 수 있습니다. 무료 테스트 키로 샌드박스에서 바로 확인 가능합니다. #게임개발\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/game-npc-memory-as-of-test-key?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tus NPC tratan a un mago como si aún fuera guardabosques? Si sobrescribes el perfil pierdes la historia, pero sin fechas se mezclan datos. Con AINS Brain y el parámetro as_of, consultas qué era cierto en una fecha exacta: tu NPC reconoce habilidades pasadas en flashbacks sin arruinar la clase actual.\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/game-npc-memory-as-of-test-key?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Seu jogador mudou de classe, mas o NPC ainda fala com o personagem antigo? O AINS Brain permite buscar o que era verdade em datas passadas com o parâmetro as_of. O agente recupera a classe certa em flashbacks sem esquecer a evolução atual. Dá para testar tudo num sandbox gratuito sem cartão de crédito. #Gamedev\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/game-npc-memory-as-of-test-key?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
