@@ -1,0 +1,37 @@
+{
+  "bluesky:en": {
+    "text": "Tired of background workers pulling the same task twice? Pass a request_id to Project Mate to deduplicate item creation on network retries without double-processing jobs.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/agent-task-board-quickstart?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Do concurrent background workers clash over identical jobs? Project Mate avoids race conditions and duplicate tasks through isolated workspaces and idempotent item creation using request_id on retries.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/agent-task-board-quickstart?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Workers grabbing duplicate tasks? Project Mate stops double-processing with idempotent item creation using request_id. #DevOps\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/agent-task-board-quickstart?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "Are multiple background processes stepping on each other and claiming the same pending records? When workers pull unassigned tasks concurrently, network hiccups and race hazards often lead to duplicated effort and broken state. Project Mate provides isolated workspaces and structured task boards to coordinate automated workers and teammates cleanly. By using a request_id when creating items, retried operations return the existing record instead of spawning duplicate tasks, keeping queues consistent across network drops.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/agent-task-board-quickstart?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "複数ワーカーの同時実行でタスクの二重取りが起きていませんか？Project Mateならrequest_idを渡すだけで再試行時の重複生成を防ぎ、冪等性を担保した状態で安全にタスクを登録できます。無料サンドボックスで即座に検証可能です。 #開発\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/agent-task-board-quickstart?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "ワーカー同士のタスク競合に悩んでいませんか？Project Mateは状態更新時の競合を検知し、多重実行を防止。整合性のある協調処理を実現します。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/agent-task-board-quickstart?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "自動プロセスとチームメンバーで共有タスクを処理する際、競合状態やネットワーク障害によるタスク重複に悩んでいませんか？ Project MateのボードAPIなら、request_idを指定した重複防止やバージョン管理による競合制御が組み込まれています。無料のテストキーを使えば、24時間で自動破棄されるサンドボックス環境で、ワーカー間の安全な連携フローをすぐに試せます。 #開発\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/agent-task-board-quickstart?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
