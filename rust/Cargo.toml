@@ -5,13 +5,12 @@ edition = "2021"
 license = "MIT"
 description = "Official Rust SDK for the AINS Brain dated long-term memory API"
 repository = "https://github.com/union-mate/ains-brain-sdk"
-homepage = "https://github.com/union-mate/ains-brain-sdk"
 readme = "README.md"
 keywords = ["ai", "agent", "memory", "ains-brain", "sdk"]
 categories = ["api-bindings", "asynchronous"]
 
 [dependencies]
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
