@@ -11,7 +11,7 @@ index: false
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":1,"on":"2026-12-21","differences":[]}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n55aq35jme2o","at":"2026-12-21"}}
 ---
 
 ## 複数エージェント間でのタスク連携
