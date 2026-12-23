@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Can family check deliveries without copying records? A user delegates memory via createGrant with read access so another user recalls the current address without duplicate data. #CustomerSupport\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/support-agent-grants?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "What happens when a customer moves, but their partner asks your support agent where an order is going? Copied records serve stale addresses. With memory grants, an owner authorizes another user to read their dated facts directly. Sensitive actions stay locked, calls are logged, and access cuts off instantly once revoked.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/support-agent-grants?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Need one user to check delivery addresses for another? Authorize access across profiles without copying records or exposing admin controls.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/support-agent-grants?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "How do you let family members check delivery details with your support agent without duplicating profiles or leaking administrative control? Copying customer data across records creates stale states when an address changes. Ad-hoc permissions often share too much, and revoking them leaves cached entries behind. With AINS Brain, an account owner delegates memory access using createGrant with read or read_write scope. A secondary user reads the updated shipping location directly via asUserId, every call is logged for the owner, and revoking cuts access off immediately.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/support-agent-grants?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "家族からの配送先照会で、更新前の古い住所を参照して配送トラブルが起きていませんか？ AINS Brainのgrant機能なら、データを複製することなく別ユーザーへアクセス権を付与できます。所有者が住所を変更しても常に最新の事実だけをrecallで取得可能です。#AINSBrain\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/support-agent-grants?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "家族のアカウントへ配送先をコピー共有し、古い住所のまま誤配送していませんか？AINS BrainならcreateGrantで複製なしの最新データ参照を実現します。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/support-agent-grants?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "「家族が代理で問い合わせてきた時、古い住所を参照して荷物が誤配送された…」そんな経験はありませんか？ 別プロファイルへの手動コピー共有は、更新漏れや権限取り消し忘れの温床です。AINS Brainのgrant機能を使えば、元のデータを複製することなく、同一アカウント内の別ユーザーに最新の事実への参照権限を付与できます。 さらにrevokeGrantを呼び出せば即座にアクセスを遮断。代理照会時のアクセスログも所有者側にしっかり記録されるため、セキュリティと利便性を両立したサポート窓口を構築できます。 #AINSBrain\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/support-agent-grants?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Dürfen Partner Lieferadressen im fremden Namen abfragen? Wer Daten zwischen Profilen kopiert, riskiert veraltete Adressstände und Datenlecks. AINS Brain löst das über Grants: Nutzer teilen ihren Speicher kontrolliert per Leserecht, und nach revokeGrant greift kein Agent mehr auf alte Datensätze zu. #Datenschutz\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/support-agent-grants?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Wie lösen Sie delegierte Abfragen, wenn Angehörige für Kunden beim Support anrufen? Wer Lieferadressen dupliziert, behält nach einem Umzug veraltete Daten in Zweitprofilen. Mit Grants in AINS Brain teilen Endbenutzer ihren Speicher direkt mit anderen Nutzern desselben Kontos. Ein autorisierter Assistent ruft per asUserId die aktuellen Fakten ab – inklusive automatischer Ablösung alter Adressen. Nach einem Widerruf sperrt revokeGrant den Zugriff augenblicklich, während Eigentümer über das Protokoll die volle Übersicht behalten.\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/support-agent-grants?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Un proche contacte votre support pour vérifier une livraison, mais votre agent lit une ancienne adresse copiée manuellement ? Avec les grants dans AINS Brain, l'agent accède directement aux faits à jour du titulaire via l'en-tête AINS-As-User, sans dupliquer de profil. Et la révocation coupe l'accès immédiatement. #SupportClient\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/support-agent-grants?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Votre agent de support doit-il jongler entre deux profils quand un proche appelle pour suivre une commande ? Dupliquer les adresses entre comptes crée vite des données obsolètes ou des fuites après un déménagement. Dans AINS Brain, les grants règlent ce partage sans recopier de mémoire. Le titulaire autorise un autre utilisateur en lecture. Quand votre agent effectue une requête avec le paramètre asUserId, il récupère l'adresse exacte et à jour du propriétaire. Chaque consultation apparaît dans le journal d'accès du compte source, et appeler revokeGrant coupe les droits instantanément.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/support-agent-grants?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "가족 대신 배송지를 묻는 고객 문의, 데이터 복제 없이 해결할 수 있습니다. AINS Brain의 createGrant로 권한을 위임하고 변경된 주소만 깔끔하게 확인하세요.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/support-agent-grants?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "사용자가 이사했는데 가족 계정에는 옛날 배송지가 남아있어 지원 에이전트가 오배송을 안내한 적이 있나요? 사용자끼리 데이터를 복사해 동기화가 깨지는 문제를 해결할 수 있습니다. AINS Brain의 Grant를 사용하면 데이터 복제 없이 다른 사용자에게 메모리 접근 권한을 위임합니다. 대리인이 asUserId로 요청하면 소유자가 업데이트한 최신 주소만 반환되며, 소유자가 권한을 취소하면 즉시 접근이 차단되고 모든 조회 이력이 기록됩니다.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/support-agent-grants?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tus usuarios necesitan que un familiar o colega consulte sus pedidos sin duplicar datos? Con AINS Brain y su llamada createGrant, otorgas permisos directos de lectura entre perfiles. Tu agente recupera la dirección real actualizada sin clonar registros y el dueño mantiene un registro de cada consulta. Al revocar, el corte es inmediato.\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/support-agent-grants?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Duplicando dados para permitir que terceiros consultem pedidos no seu suporte? Com grants no AINS Brain, um usuário autoriza outro a consultar sua memória via asUserId. O agente acessa o endereço atualizado na hora e o acesso pode ser encerrado imediatamente com revokeGrant sem deixar dados antigos soltos. #Dev\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/support-agent-grants?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
