@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"spot check: not this one"}
-published: {}
+published: {"mastodon":{"url":"https://mastodon.social/@union_mate_jp/117832724102327533","at":"2026-12-23"}}
 ---
 
 ## Ein Lieferdilemma über Konten hinweg

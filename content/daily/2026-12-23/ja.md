@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":true,"required":true,"pass":true,"score":1,"on":"2026-12-23","differences":[]}
-published: {}
+published: {"qiita":{"url":"https://qiita.com/union_mate/items/717eaa0afa4025600a60","at":"2026-12-23"},"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n5cbr5732e2c","at":"2026-12-23"}}
 ---
 
 ## アカウント間にまたがる配送のジレンマ
