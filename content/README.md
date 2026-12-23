@@ -8,7 +8,8 @@ Two pipelines publish from this folder:
 
 # Daily articles
 
-Every day at 00:00 UTC, `.github/workflows/daily-articles.yml` writes one English tutorial and translates it into
+Every day except Monday and Thursday (Project Mate's days, written by `ains-project-mate-sdk`), at 00:00 UTC,
+`.github/workflows/daily-articles.yml` writes one English tutorial and translates it into
 Japanese (`ja`), Simplified Chinese (`zh-Hans`), Korean (`ko`), Spanish (`es`), Portuguese, Brazil (`pt-BR`), German
 (`de`) and French (`fr`). Every item is checked mechanically; an item that fails a check is not published, and the run
 says why. The repository is the record.
