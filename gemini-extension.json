@@ -1,0 +1,20 @@
+{
+  "name": "ains-brain",
+  "version": "0.1.1",
+  "description": "Long-term memory for AI agents that keeps up when facts change.",
+  "mcpServers": {
+    "ains-brain": {
+      "command": "npx",
+      "args": ["-y", "ains-brain-mcp"],
+      "env": { "AINS_BRAIN_API_KEY": "$AINS_BRAIN_API_KEY", "AINS_BRAIN_DEFAULT_USER_ID": "me" }
+    }
+  },
+  "settings": [
+    {
+      "name": "AINS Brain API key",
+      "description": "Create a free test key (ainsb_test_...) at https://dev-brain.ai-no-te.io?ref=gemini-extension",
+      "envVar": "AINS_BRAIN_API_KEY",
+      "sensitive": true
+    }
+  ]
+}

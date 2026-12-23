@@ -8,7 +8,19 @@ Official TypeScript, Python, Go, and Rust clients, **MCP server (`ains-brain-mcp
 
 ## Official MCP Server (`ains-brain-mcp`)
 
-Give Claude Desktop, Claude Code, Cursor, Windsurf, or Antigravity dated long-term memory in one command:
+**Claude Code** (asks for your key, adds the server and the skill):
+
+```
+/plugin install ains-brain --marketplace union-mate/ains-brain-sdk
+```
+
+**Gemini CLI:**
+
+```bash
+gemini extensions install https://github.com/union-mate/ains-brain-sdk
+```
+
+**Claude Desktop, Cursor, Windsurf, Antigravity and others:** add this to the MCP settings:
 
 ```json
 {

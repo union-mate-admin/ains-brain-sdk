@@ -22,7 +22,12 @@
     "ai-memory",
     "agent-memory",
     "long-term-memory",
-    "sdk"
+    "sdk",
+    "memory",
+    "memory-api",
+    "ai-agents",
+    "llm",
+    "temporal-memory"
   ],
   "homepage": "https://brain.ai-no-te.io",
   "repository": {

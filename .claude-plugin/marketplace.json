@@ -1,0 +1,13 @@
+{
+  "name": "ains",
+  "description": "Plugins by AINS",
+  "owner": { "name": "AINS", "url": "https://brain.ai-no-te.io" },
+  "plugins": [
+    {
+      "name": "ains-brain",
+      "source": "./",
+      "description": "Long-term memory for AI agents that keeps up when facts change.",
+      "category": "development"
+    }
+  ]
+}

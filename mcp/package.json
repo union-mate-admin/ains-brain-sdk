@@ -28,7 +28,13 @@
     "ai-memory",
     "agent-memory",
     "long-term-memory",
-    "temporal-memory"
+    "temporal-memory",
+    "mcp-server",
+    "memory",
+    "ai-agents",
+    "claude",
+    "claude-code",
+    "cursor"
   ],
   "homepage": "https://brain.ai-no-te.io",
   "repository": {
