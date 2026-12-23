@@ -1,8 +1,10 @@
 name: Daily articles
 
-# Every day at 00:00 UTC: write one English article and its seven translations from the facts in content/facts,
+# Every day except Monday and Thursday, at 00:00 UTC: write one English Brain article and its seven translations from the facts in content/facts,
 # check every item, commit the day's files, post the items that pass to the channels whose secrets exist (each within
 # its weekly cap), then commit the posted URLs. The repo is the record (content/README.md).
+# Mondays and Thursdays belong to ains-project-mate-sdk, which writes its own articles: the shared archive holds one
+# article per day, so two writers on one day would collide.
 # Weekly (Sunday 23:30 UTC): the production language check, only when AINS_PROD_TEST_KEY exists.
 # Run by hand from the Actions tab: dry_run (the default there) shows what would be written and posted, and calls,
 # posts and changes nothing.
@@ -14,7 +16,7 @@ name: Daily articles
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 0 * * 0,2,3,5,6"
     - cron: "30 23 * * 0"
   workflow_dispatch:
     inputs:
@@ -32,10 +34,10 @@ on:
         type: string
         default: ""
       product:
-        description: "Product to write (auto rotates Brain and Project Mate by day of week)"
+        description: "Product to write (scheduled runs write Brain; auto uses the old rotation)"
         type: choice
         options: [auto, brain, project-mate]
-        default: auto
+        default: brain
 
 permissions:
   contents: write
@@ -46,7 +48,7 @@ concurrency:
 
 jobs:
   daily:
-    if: github.event.schedule == '0 0 * * *' || (github.event_name == 'workflow_dispatch' && inputs.task == 'daily')
+    if: github.event.schedule == '0 0 * * 0,2,3,5,6' || (github.event_name == 'workflow_dispatch' && inputs.task == 'daily')
     runs-on: ubuntu-latest
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
@@ -99,7 +101,7 @@ jobs:
         if: env.DRY_RUN == '1' || env.CAN_COMMIT == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          DAILY_PRODUCT: ${{ github.event_name == 'workflow_dispatch' && inputs.product || 'auto' }}
+          DAILY_PRODUCT: ${{ github.event_name == 'workflow_dispatch' && inputs.product || 'brain' }}
           DAILY_WRITER_MODEL: ${{ vars.DAILY_WRITER_MODEL }}
           DAILY_WRITER_THINKING_LEVEL: ${{ vars.DAILY_WRITER_THINKING_LEVEL }}
           DAILY_PRICE_IN_PER_M: ${{ vars.DAILY_PRICE_IN_PER_M }}
@@ -182,6 +184,13 @@ jobs:
         run: |
           echo "::error::Some channel posts failed; the step log says which and why. The others went out and are recorded."
           exit 1
+      - name: Report an article its checks held back
+        if: env.DRY_RUN != '1'
+        run: |
+          if ! grep -qx 'publish: true' "$CONTENT_DIR/daily/$TODAY/en.md"; then
+            echo "::error::The article for $TODAY did not pass its checks, so nothing was published. The Check step says why."
+            exit 1
+          fi
 
   language-check:
     if: github.event.schedule == '30 23 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.task == 'language-check')

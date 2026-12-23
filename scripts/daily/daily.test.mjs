@@ -554,7 +554,7 @@ test("language check: needs a key, refuses a test key (the sandbox proves nothin
 
 test("workflow: daily at 00:00 UTC, manual runs dry by default, records on the daily-content branch, language check weekly and only with its key", () => {
   const y = readFileSync(join(REPO, ".github", "workflows", "daily-articles.yml"), "utf8");
-  assert.match(y, /cron: "0 0 \* \* \*"/);
+  assert.match(y, /cron: "0 0 \* \* 0,2,3,5,6"/);
   assert.match(y, /dry_run:[\s\S]*?default: true/);
   // the record lives on daily-content (unprotected, so the workflow's own token can push); nothing pushes to the code branch
   assert.match(y, /ref: daily-content\n\s+path: data/);
