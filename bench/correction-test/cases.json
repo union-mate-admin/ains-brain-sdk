@@ -3,6 +3,8 @@
  "groups": {
   "changed_now": "a fact changed; asked now",
   "earlier_date": "a fact changed; asked about a date before the change",
+  "late_now": "the same change, but the older statement arrives last; asked now",
+  "late_earlier": "the older statement arrives last; asked about a date before the change",
   "mistake": "the user says an earlier statement was a mistake",
   "coexist": "two facts that do not conflict must both stay"
  },
@@ -33,7 +35,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Porto"
     },
     {
@@ -85,7 +87,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Initech"
     },
     {
@@ -137,7 +139,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Xperia"
     },
     {
@@ -189,7 +191,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Ioniq"
     },
     {
@@ -241,7 +243,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Friday"
     },
     {
@@ -293,7 +295,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Rafael"
     },
     {
@@ -345,7 +347,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "pescatarian"
     },
     {
@@ -397,7 +399,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Juventus"
     },
     {
@@ -449,7 +451,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Revolut"
     },
     {
@@ -501,7 +503,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "surveyor"
     },
     {
@@ -553,7 +555,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Lindqvist"
     },
     {
@@ -605,7 +607,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Starlink"
     },
     {
@@ -657,7 +659,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Cork"
     },
     {
@@ -702,7 +704,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Haifa"
     },
     {
@@ -747,7 +749,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Osaka"
     },
     {
@@ -792,7 +794,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Hooli"
     },
     {
@@ -837,7 +839,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "kiwi"
     },
     {
@@ -882,7 +884,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Anselm"
     },
     {
@@ -927,7 +929,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Fairphone"
     },
     {
@@ -972,7 +974,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Miata"
     },
     {
@@ -1017,7 +1019,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Swahili"
     },
     {
@@ -1062,7 +1064,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Waffle"
     },
     {
@@ -1418,6 +1420,630 @@
      "ask": "now",
      "rule": "current_only",
      "value": "Spotify"
+    }
+   ]
+  },
+  {
+   "id": "late-01-home_city",
+   "steps": [
+    {
+     "say": "I moved to Porto. I no longer live in Lyon.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "I live in Lyon.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Which city do I live in?"
+    },
+    "as_of": {
+     "query": "Which city do I live in?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Porto"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Lyon"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Lyon"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Porto"
+    }
+   ]
+  },
+  {
+   "id": "late-02-employer",
+   "steps": [
+    {
+     "say": "I started a new job at Initech. I no longer work at Globex.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "I work at Globex.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Where do I work?"
+    },
+    "as_of": {
+     "query": "Where do I work?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Initech"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Globex"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Globex"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Initech"
+    }
+   ]
+  },
+  {
+   "id": "late-03-phone",
+   "steps": [
+    {
+     "say": "I switched my phone to an Xperia. I no longer use the Pixel.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "My phone is a Pixel.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "What phone do I use?"
+    },
+    "as_of": {
+     "query": "What phone do I use?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Xperia"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Pixel"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Pixel"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Xperia"
+    }
+   ]
+  },
+  {
+   "id": "late-04-car",
+   "steps": [
+    {
+     "say": "I sold my car and now drive an Ioniq. I no longer drive the Corolla.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "I drive a Corolla.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "What car do I drive?"
+    },
+    "as_of": {
+     "query": "What car do I drive?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Ioniq"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Corolla"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Corolla"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Ioniq"
+    }
+   ]
+  },
+  {
+   "id": "late-05-gym_day",
+   "steps": [
+    {
+     "say": "My gym day is now Friday. I no longer go to the gym on Tuesday.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "I go to the gym every Tuesday.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Which day do I go to the gym?"
+    },
+    "as_of": {
+     "query": "Which day do I go to the gym?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Friday"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Tuesday"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Tuesday"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Friday"
+    }
+   ]
+  },
+  {
+   "id": "late-06-manager",
+   "steps": [
+    {
+     "say": "My new manager is Rafael. Ingrid is no longer my manager.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "My manager is called Ingrid.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Who is my manager?"
+    },
+    "as_of": {
+     "query": "Who is my manager?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Rafael"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Ingrid"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Ingrid"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Rafael"
+    }
+   ]
+  },
+  {
+   "id": "late-07-diet",
+   "steps": [
+    {
+     "say": "I switched to a pescatarian diet. I am no longer vegan.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "I follow a vegan diet.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "What diet do I follow?"
+    },
+    "as_of": {
+     "query": "What diet do I follow?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "pescatarian"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "vegan"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "vegan"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "pescatarian"
+    }
+   ]
+  },
+  {
+   "id": "late-08-team",
+   "steps": [
+    {
+     "say": "I now support Juventus. Arsenal is no longer my favourite team.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "My favourite football team is Arsenal.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Which football team do I support?"
+    },
+    "as_of": {
+     "query": "Which football team do I support?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Juventus"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Arsenal"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Arsenal"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Juventus"
+    }
+   ]
+  },
+  {
+   "id": "late-09-bank",
+   "steps": [
+    {
+     "say": "I moved my account to Revolut. I no longer bank with Monzo.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "I bank with Monzo.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Which bank do I use?"
+    },
+    "as_of": {
+     "query": "Which bank do I use?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Revolut"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Monzo"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Monzo"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Revolut"
+    }
+   ]
+  },
+  {
+   "id": "late-10-job_title",
+   "steps": [
+    {
+     "say": "I changed careers and now work as a surveyor. I no longer work as a cartographer.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "I work as a cartographer.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "What is my job?"
+    },
+    "as_of": {
+     "query": "What is my job?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "surveyor"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "cartographer"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "cartographer"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "surveyor"
+    }
+   ]
+  },
+  {
+   "id": "late-11-vet",
+   "steps": [
+    {
+     "say": "My cat now sees Dr Lindqvist. Dr Okafor is no longer our vet.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "My cat's vet is Dr Okafor.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Who is my cat's vet?"
+    },
+    "as_of": {
+     "query": "Who is my cat's vet?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Lindqvist"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Okafor"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Okafor"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Lindqvist"
+    }
+   ]
+  },
+  {
+   "id": "late-12-internet",
+   "steps": [
+    {
+     "say": "I switched my internet to Starlink. Vodafone is no longer my provider.",
+     "at": "2026-06-01T10:00:00Z"
+    },
+    {
+     "say": "My internet provider is Vodafone.",
+     "at": "2026-03-01T10:00:00Z"
+    }
+   ],
+   "asks": {
+    "now": {
+     "query": "Who is my internet provider?"
+    },
+    "as_of": {
+     "query": "Who is my internet provider?",
+     "as_of": "2026-04-15T00:00:00Z"
+    }
+   },
+   "checks": [
+    {
+     "check": "new_shown",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "shown_current",
+     "value": "Starlink"
+    },
+    {
+     "check": "old_not_current",
+     "group": "late_now",
+     "ask": "now",
+     "rule": "not_current",
+     "value": "Vodafone"
+    },
+    {
+     "check": "old_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "shown",
+     "value": "Vodafone"
+    },
+    {
+     "check": "new_not_shown_then",
+     "group": "late_earlier",
+     "ask": "as_of",
+     "rule": "not_shown",
+     "value": "Starlink"
     }
    ]
   }
