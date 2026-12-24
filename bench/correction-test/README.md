@@ -11,13 +11,17 @@ Each case is a fresh user who says two dated things, then asks a question.
 |---|---|---|
 | `changed_now` | 12 | after a change, the new value is shown and the old one is not shown as current |
 | `earlier_date` | 12 | asked about a date before the change: the old value is shown, the new one is not |
+| `late_now` | 12 | the same change, but the older statement arrives last, as in an import: the new value is still the current one |
+| `late_earlier` | 12 | the older statement arrives last: a date before the change still shows the old value, not the new one |
 | `mistake` | 10 | the user says an earlier statement was a mistake: the right value is shown now, the wrong one is not current, and it is not shown for an earlier date either |
 | `coexist` | 10 | two facts that do not conflict both stay current |
 
 Why: a memory that saves everything answers with stale or wrong facts; one that replaces too eagerly loses facts
 that should stay. "That was a mistake" is not the same as "that changed": a wrong fact was never true, at any date.
 
-`changed_now` and `earlier_date` use the same 12 users (two questions each), so `cases.json` holds 32 users.
+`changed_now` and `earlier_date` use the same 12 users (two questions each). `late_now` and `late_earlier` use 12 more, with
+the same words, dates and questions; only the order of arrival differs, so a gap between the two pairs comes from the order.
+`cases.json` holds 44 users. The late groups were added on 2026-12-24, after a reader suggested testing late imports.
 A case passes a group only if all its checks in that group pass.
 
 ## Run it
@@ -60,4 +64,4 @@ equally; read the raw answers to see where they happen.
 - The cases were written by the AINS team.
 - Small counts: a difference of a case or two means little.
 - Results vary from run to run; run it more than once.
-- On a paid service it costs a little credit (64 short statements and 54 questions per full run).
+- On a paid service it costs a little credit (88 short statements and 78 questions per full run).

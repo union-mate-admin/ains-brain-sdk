@@ -22,8 +22,19 @@ def test_cases():
     for c in doc["cases"]:
         for g in dict.fromkeys(ch["group"] for ch in c["checks"]):
             per_group[g] = per_group.get(g, 0) + 1
-    assert per_group == {"changed_now": 12, "earlier_date": 12, "mistake": 10, "coexist": 10}, per_group
+    assert per_group == {"changed_now": 12, "earlier_date": 12, "late_now": 12, "late_earlier": 12, "mistake": 10, "coexist": 10}, per_group
     assert set(per_group) == set(doc["groups"])
+
+
+def test_late_cases_differ_from_the_change_cases_only_in_order():
+    cases = {c["id"]: c for c in run.load_cases()["cases"]}
+    late = [i for i in cases if i.startswith("late-")]
+    assert len(late) == 12
+    for i in late:
+        c, twin = cases[i], cases[i.replace("late-", "update-", 1)]
+        assert c["steps"] == twin["steps"][::-1] and c["asks"] == twin["asks"]
+        assert c["steps"][0]["at"] > c["steps"][1]["at"], "the older statement must arrive last"
+        assert [{**k, "group": ""} for k in c["checks"]] == [{**k, "group": ""} for k in twin["checks"]]
 
 
 def test_scoring():
@@ -55,12 +66,14 @@ def test_perfect_passes_every_case():
         assert all(rec["groups"].values()), (case["id"], rec["checks"], rec["answers"])
 
 
-def test_naive_fails_every_mistake_case():
+def test_naive_fails_every_mistake_and_late_case():
     svc = naive.Adapter()
     for case, rec in _run_all(svc):
         assert not rec["errors"], rec
         if "mistake" in rec["groups"]:
             assert rec["groups"]["mistake"] is False, (case["id"], rec["answers"])
+        if "late_now" in rec["groups"]:
+            assert rec["groups"]["late_now"] is False, (case["id"], rec["answers"])
     assert not svc.users, "every user must be deleted"
 
 
