@@ -67,6 +67,9 @@ Each place a value appears is read with the words around it:
 current, and word lists miss unusual wording. The same rules apply to every service, but such misses mostly hurt services that
 answer in long or combined sentences and rarely ones that return short single facts. Read the raw answers.
 
+One gap: a service whose only answer about a past date is that the old fact "no longer" holds passes that date, although it
+should have said the fact held then.
+
 A statement the service finally refuses to store is scored like any other: it is the service's answer, not an error.
 
 ## Limits

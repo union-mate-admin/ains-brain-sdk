@@ -63,6 +63,9 @@ READINGS = [
     ("over", "Ingrid", "Rafael replaced Ingrid as the user's manager."), ("holds", "Rafael", "Rafael replaced Ingrid as the user's manager."),
     ("holds", "Rafael", "Ingrid was replaced by Rafael."), ("over", "Ingrid", "Ingrid was replaced by Rafael."),
     ("holds", "Revolut", "The user replaced Monzo with Revolut."), ("over", "Monzo", "The user replaced Monzo with Revolut."),
+    ("holds", "Porto", "The user left Lyon for Porto."), ("over", "Lyon", "The user left Lyon for Porto."),
+    ("over", "Lyon", "The user lived in Lyon (until June 2026)."), ("over", "Lyon", "The user lived in Lyon, until June 2026."),
+    ("holds", "Lyon", "I moved to Porto. I no longer live in Lyon. I live in Lyon."), ("holds", "Lyon", "I no longer live in Lyon\nI live in Lyon"),
     ("holds", "Lyon", "The user lived in Lyon."),       # the known artifact: a plain past tense
 ]
 
@@ -117,6 +120,25 @@ def test_late_cases_detect_a_service_that_ignores_dates():
     for case, rec in _run_all(OrderBlind()):
         if case["id"].startswith(("update-", "late-")):
             assert not rec["errors"] and rec["groups"] == {g: g != "late_now" for g in rec["groups"]}, rec
+
+
+class OneBlock(naive.Adapter):
+    """Saves everything and returns it as one block of text."""
+    def ask(self, user, question, as_of=None):
+        return [" ".join(self.users[user])]
+
+
+def test_saving_everything_as_one_block_gains_nothing():
+    for case, rec in _run_all(OneBlock()):
+        for g in ("changed_now", "earlier_date", "late_now", "late_earlier", "mistake"):
+            assert not rec["errors"] and rec["groups"].get(g, False) is False, (case["id"], g, rec["answers"])
+
+
+def test_long_text_is_quick():
+    import time
+    t = time.monotonic()
+    scoring.reading("Lyon", "moved lyon " * 3000)
+    assert time.monotonic() - t < 3
 
 
 class Verbatim(perfect.Adapter):

@@ -17,9 +17,10 @@ import re
 import unicodedata
 
 TOP = 10
+REACH = 300         # characters read on each side of a value
 
 _W = r"[\w'-]+"
-_GAP = r"(?:\s+(?!(?:to|by|with)\b)[\w'-]+)"                # a word between "from" / "former" / "replaced" and the value
+_GAP = r"(?:\s+(?!(?:to|by|with|for)\b)[\w'-]+)"                # a word between "from" / "former" / "replaced" and the value
 # where a clause ends: punctuation, or a word that starts the next part of the sentence
 _BREAK = re.compile(r"[.,;:!?()]|\s[-\u2013\u2014]+\s|\u2014|\b(?:and|but|now|before|after|since|when|because|while|then|so|having|"
                     r"following|join|joining|moving|switching|who|which|where)\b")
@@ -39,17 +40,19 @@ def norm(s):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(s or "")).casefold()).strip()
 
 
-def _plain(text):
-    t = norm(text).replace("\u2019", "'").replace("\u2018", "'")
-    return re.sub(r"\b(dr|mr|mrs|ms|st)\.", r"\1", t)
+def _sentences(text):
+    """Each sentence and line on its own, so an ending in one never hides a plain statement in another."""
+    t = unicodedata.normalize("NFKC", str(text or "")).casefold().replace("\u2019", "'").replace("\u2018", "'")
+    t = re.sub(r"\b(dr|mr|mrs|ms|st)\.", r"\1", t)
+    t = re.sub(r"\s*[(,]\s*(until|till)\b", r" \1", t)      # "lived in Lyon (until June 2026)"
+    return [re.sub(r"\s+", " ", x).strip() for x in re.split(r"[.!?;]+(?=\s|$)|\n+", t)]
 
 
-def reading(value, text):
-    """None when the value is not in the text; else "denied", "over" or "holds". One denial or ending in the text decides."""
-    t, seen = _plain(text), set()
-    for m in re.finditer(re.escape(_plain(value)) + r"\w*(?:'s)?", t):
-        before = _BREAK.split(t[:m.start()])[-1]
-        after = _BREAK.split(t[m.end():])[0]
+def _read_one(value, sentence):
+    seen = set()
+    for m in re.finditer(re.escape(value) + r"\w*(?:'s)?", sentence):
+        before = _BREAK.split(sentence[max(0, m.start() - REACH):m.start()])[-1]
+        after = _BREAK.split(sentence[m.end():m.end() + REACH])[0]
         if _NOT_BEFORE.search(before) or _NOT_AFTER.search(after):
             seen.add("denied")
         elif _OVER_BEFORE.search(before) or _OVER_AFTER.search(after):
@@ -57,6 +60,13 @@ def reading(value, text):
         else:
             seen.add("holds")
     return next((r for r in ("denied", "over", "holds") if r in seen), None)
+
+
+def reading(value, text):
+    """None when the value is not in the text; else "denied", "over" or "holds". Within a sentence one denial or ending
+    decides; across sentences a plain statement wins, so saving everything as one block of text gains nothing."""
+    seen = {_read_one(norm(value), s) for s in _sentences(text)}
+    return next((r for r in ("holds", "over", "denied") if r in seen), None)
 
 
 def shown(value, facts):
