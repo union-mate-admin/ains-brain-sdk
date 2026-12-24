@@ -36,8 +36,8 @@ jobs:
       run:
         working-directory: integrations/mastra
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
@@ -76,8 +76,8 @@ jobs:
       run:
         working-directory: integrations/langgraph
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       - run: python -m pip install --upgrade pip build twine
@@ -105,7 +105,7 @@ jobs:
             echo "found=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.exists.outputs.found != 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: ${{ env.PKG_DIR }}/dist/
 
@@ -123,8 +123,8 @@ jobs:
       run:
         working-directory: integrations/openai-agents
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       - run: python -m pip install --upgrade pip build twine
@@ -152,7 +152,7 @@ jobs:
             echo "found=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.exists.outputs.found != 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: ${{ env.PKG_DIR }}/dist/
 
@@ -170,8 +170,8 @@ jobs:
       run:
         working-directory: integrations/llamaindex
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       - run: python -m pip install --upgrade pip build twine
@@ -199,6 +199,6 @@ jobs:
             echo "found=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.exists.outputs.found != 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: ${{ env.PKG_DIR }}/dist/
