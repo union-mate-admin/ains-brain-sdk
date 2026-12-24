@@ -37,6 +37,8 @@ class Adapter(MemoryService):
                 vals = [v for v in self.values if v in low]
                 self.denials[user].append((neg, vals, said_at))
                 for f in facts:
+                    if neg == "ended" and _t(f["start"]) > _t(said_at):
+                        continue            # began after this was said
                     if not f["gone"] and f["end"] is None and any(v in f["text"].casefold() for v in vals):
                         if neg == "never":
                             f["gone"] = True

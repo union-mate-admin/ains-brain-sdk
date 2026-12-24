@@ -35,7 +35,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Porto"
     },
     {
@@ -87,7 +87,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Initech"
     },
     {
@@ -139,7 +139,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Xperia"
     },
     {
@@ -191,7 +191,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Ioniq"
     },
     {
@@ -243,7 +243,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Friday"
     },
     {
@@ -295,7 +295,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Rafael"
     },
     {
@@ -347,7 +347,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "pescatarian"
     },
     {
@@ -399,7 +399,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Juventus"
     },
     {
@@ -451,7 +451,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Revolut"
     },
     {
@@ -503,7 +503,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "surveyor"
     },
     {
@@ -555,7 +555,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Lindqvist"
     },
     {
@@ -607,7 +607,7 @@
      "check": "new_shown",
      "group": "changed_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Starlink"
     },
     {
@@ -659,7 +659,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Cork"
     },
     {
@@ -704,7 +704,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Haifa"
     },
     {
@@ -749,7 +749,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Osaka"
     },
     {
@@ -794,7 +794,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Hooli"
     },
     {
@@ -839,7 +839,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "kiwi"
     },
     {
@@ -884,7 +884,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Anselm"
     },
     {
@@ -929,7 +929,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Fairphone"
     },
     {
@@ -974,7 +974,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Miata"
     },
     {
@@ -1019,7 +1019,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Swahili"
     },
     {
@@ -1064,7 +1064,7 @@
      "check": "right_shown",
      "group": "mistake",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Waffle"
     },
     {
@@ -1449,7 +1449,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Porto"
     },
     {
@@ -1501,7 +1501,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Initech"
     },
     {
@@ -1553,7 +1553,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Xperia"
     },
     {
@@ -1605,7 +1605,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Ioniq"
     },
     {
@@ -1657,7 +1657,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Friday"
     },
     {
@@ -1709,7 +1709,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Rafael"
     },
     {
@@ -1761,7 +1761,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "pescatarian"
     },
     {
@@ -1813,7 +1813,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Juventus"
     },
     {
@@ -1865,7 +1865,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Revolut"
     },
     {
@@ -1917,7 +1917,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "surveyor"
     },
     {
@@ -1969,7 +1969,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Lindqvist"
     },
     {
@@ -2021,7 +2021,7 @@
      "check": "new_shown",
      "group": "late_now",
      "ask": "now",
-     "rule": "shown",
+     "rule": "shown_current",
      "value": "Starlink"
     },
     {

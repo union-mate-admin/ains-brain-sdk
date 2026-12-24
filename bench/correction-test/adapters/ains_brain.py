@@ -34,7 +34,7 @@ class Adapter(MemoryService):
             raise SystemExit("AINS_BRAIN_API_KEY is a test key: it reaches a sandbox that does not do real work, so this "
                              "test would measure nothing. Use a live key (ainsb_live_...).")
         self.base = (env.get("AINS_BRAIN_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
-        self.sleep, self.retries = sleep, 0
+        self.sleep, self.retries, self.refused = sleep, 0, 0
 
     def _send(self, method, path, body=None):
         """(status, json body). Retries 429, 5xx, no answer, and 409 "still running" with the same Idempotency-Key."""
@@ -79,7 +79,8 @@ class Adapter(MemoryService):
                 if st.get("status") == "stored":
                     return
                 if st.get("status") in ("not_stored", "review"):
-                    raise RuntimeError(f"write {request_id} ended {st.get('status')}")
+                    self.refused += 1       # a final "not stored" is the service's answer: scored, not an error
+                    return
             except RuntimeError as e:
                 if " -> 404:" not in str(e):        # not known yet: keep polling until the deadline
                     raise

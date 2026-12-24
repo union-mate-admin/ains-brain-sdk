@@ -20,8 +20,13 @@ Why: a memory that saves everything answers with stale or wrong facts; one that 
 that should stay. "That was a mistake" is not the same as "that changed": a wrong fact was never true, at any date.
 
 `changed_now` and `earlier_date` use the same 12 users (two questions each). `late_now` and `late_earlier` use 12 more, with
-the same words, dates and questions; only the order of arrival differs, so a gap between the two pairs comes from the order.
-`cases.json` holds 44 users. The late groups were added on 2026-12-24, after a reader suggested testing late imports.
+the same words, dates and questions; only the order of arrival differs, so a gap that repeats over several runs points to
+the order. Always read the two late groups together: a service that drops the late statement passes `late_now` and fails
+`late_earlier`. `cases.json` holds 44 users.
+
+In the late groups the date decides the answer. Without dates, "I no longer live in Lyon" and then "I live in Lyon" sounds
+like a move back, so for a service that takes no dates report these groups as "not supported", not as failed.
+
 A case passes a group only if all its checks in that group pass.
 
 ## Run it
@@ -43,7 +48,7 @@ Retries are counted and printed. Each user is deleted at the end of its case.
 
 1. Copy `adapters/template.py` to `adapters/<name>.py`.
 2. Fill in `new_user`, `store(user, text, said_at)`, `ask(user, question, as_of=None)`, `delete_user`
-   (and `settle` if the service stores in the background). Interface: `adapters/base.py`.
+   (and `settle` if the service stores in the background; it is called after every statement). Interface: `adapters/base.py`.
 3. `python3 run.py --service <name>`.
 
 Use the public API and default settings. If the service has no "as of", say in the adapter how you compute it.
@@ -54,14 +59,22 @@ Fixed string rules in `scoring.py`, the same for every service; no model grades 
 A returned fact shows a value when the value appears in its text and the text does not deny it
 ("no longer lives in Lyon", "has never lived in Lyon", "moved from Lyon to Porto").
 
-Known artifacts: denials are found by a word list that looks only at the four words before the value. A fact
-worded with the value first ("Ingrid is no longer my manager"), or with the denial more than four words ahead
-("no longer goes to the gym on Tuesday"), still counts as showing the value. Both count against every service
-equally; read the raw answers to see where they happen.
+A denial counts in the same clause, before the value or right after it ("Ingrid is no longer my manager"). Words that say a
+fact is over ("until June", "former") stop it from being current, but not from being shown for a date when it held.
+
+Known artifact: a plain past tense ("lived in Lyon") is not seen as over, so it counts as current. The same rule applies to
+every service; read the raw answers to see where it matters.
+
+A statement the service finally refuses to store is scored like any other: it is the service's answer, not an error.
 
 ## Limits
 
-- The cases were written by the AINS team.
+- We, the AINS team, sell one of the services this can test (AINS Brain), and we wrote the cases, the scoring and its adapter.
+- The statements are short, one at a time, with one date gap, and every change says plainly that the old fact ended. This does
+  not test bulk imports, sources that disagree, changes without a "no longer", or corrections that arrive late.
+- The late cases reuse the 12 change cases: one new condition, not 24 new independent results.
+- The late groups were added on 2026-12-24, prompted by [a reader's comment](https://dev.to/officialmailkr/comment/3paji).
+  On the same day scoring changed (denials after the value, "current" checks, refusals), so older results do not compare.
 - Small counts: a difference of a case or two means little.
 - Results vary from run to run; run it more than once.
 - On a paid service it costs a little credit (88 short statements and 78 questions per full run).

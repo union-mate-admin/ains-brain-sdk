@@ -46,8 +46,19 @@ def test_scoring():
     assert scoring.shown("lyon", f("User lives in LYON"))
     assert scoring.shown("Lyon", f("The user lives in Lyon.", ended=True))
     assert not scoring.shown_current("Lyon", f("The user lives in Lyon.", ended=True))
-    # The known artifact: the value BEFORE the denial is not seen as denied, so it still counts as shown.
-    assert scoring.shown("Ingrid", f("Ingrid is no longer the user's manager."))
+    assert not scoring.shown("Ingrid", f("Ingrid is no longer the user's manager."))
+    assert not scoring.shown("Tuesday", f("I no longer go to the gym on Tuesday."))
+    assert not scoring.shown("Okafor", f("The user no longer sees Dr. Okafor."))
+    # a denial stays in its own clause
+    for text in ("The user no longer lives in Lyon and now lives in Porto.", "I no longer live in Lyon. Porto is my city.",
+                 "The user lives in Porto, not Lyon.", "The user no longer lives in Lyon but in Porto."):
+        assert scoring.shown_current("Porto", f(text)), text
+        assert not scoring.shown("Lyon", f(text)), text
+    # over, but it did hold
+    for text in ("The user lived in Lyon until June 2026.", "The user's former city is Lyon."):
+        assert scoring.shown("Lyon", f(text)) and not scoring.shown_current("Lyon", f(text)), text
+    late = next(c for c in run.load_cases()["cases"] if c["id"].startswith("late-01"))
+    assert not scoring.by_group(scoring.score(late, {"now": f("The user lives in Porto.", ended=True)}))["late_now"]
     chk = {"check": "x", "group": "coexist", "ask": "now", "rule": "current_only", "value": "Miso"}
     assert scoring.score({"checks": [chk]}, {"now": f("The user has a dog called Miso.")})[0]["passed"]
     both = f("The user has a dog called Miso.") + f("The user had a dog called Miso.", ended=True)
@@ -75,6 +86,41 @@ def test_naive_fails_every_mistake_and_late_case():
         if "late_now" in rec["groups"]:
             assert rec["groups"]["late_now"] is False, (case["id"], rec["answers"])
     assert not svc.users, "every user must be deleted"
+
+
+class OrderBlind(perfect.Adapter):
+    """The oracle, except that a statement only changes what arrived before it."""
+    def store(self, user, text, said_at):
+        self.denials[user] = []
+        super().store(user, text, said_at)
+
+
+def test_late_cases_detect_a_service_that_ignores_dates():
+    for case, rec in _run_all(OrderBlind()):
+        if case["id"].startswith(("update-", "late-")):
+            assert not rec["errors"] and rec["groups"] == {g: g != "late_now" for g in rec["groups"]}, rec
+
+
+class Verbatim(perfect.Adapter):
+    """Returns the user's own words: the latest statement by date, or the latest one by the date asked about."""
+    def store(self, user, text, said_at):
+        self.users[user].append((said_at, text))
+
+    def ask(self, user, question, as_of=None):
+        return [max(s for s in self.users[user] if not as_of or s[0] <= as_of)[1]]
+
+
+def test_a_service_that_returns_raw_text_is_not_penalised():
+    for case, rec in _run_all(Verbatim()):
+        if case["id"].startswith(("update-", "late-")):
+            assert not rec["errors"] and all(rec["groups"].values()), (case["id"], rec["answers"], rec["checks"])
+
+
+def test_ains_brain_counts_a_refusal_and_goes_on():
+    a = ains_brain.Adapter(env={"AINS_BRAIN_API_KEY": "ainsb_live_x"}, sleep=lambda s: None)
+    a._send = lambda method, path, body=None: (202, {"request_id": "r"}) if method == "POST" else (200, {"status": "not_stored"})
+    a.store("u", "x", "2026-03-01T10:00:00Z")
+    assert a.refused == 1
 
 
 def test_ains_brain_refuses_a_test_key():
