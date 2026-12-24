@@ -56,14 +56,16 @@ Use the public API and default settings. If the service has no "as of", say in t
 ## Scoring
 
 Fixed string rules in `scoring.py`, the same for every service; no model grades anything.
-A returned fact shows a value when the value appears in its text and the text does not deny it
-("no longer lives in Lyon", "has never lived in Lyon", "moved from Lyon to Porto").
+Each place a value appears is read with the words around it:
 
-A denial counts in the same clause, before the value or right after it ("Ingrid is no longer my manager"). Words that say a
-fact is over ("until June", "former") stop it from being current, but not from being shown for a date when it held.
+- **denied**, "has never lived in Graz": not shown, at any date;
+- **over**, "no longer lives in Lyon" or "previously lived in Lyon": not current, but shown for a past date. So calling a
+  mistake something that "used to be true" fails, because it never was;
+- otherwise shown, and current unless the service marks the fact ended.
 
-Known artifact: a plain past tense ("lived in Lyon") is not seen as over, so it counts as current. The same rule applies to
-every service; read the raw answers to see where it matters.
+`selftest.py` lists about 50 sentences and how each is read. Known artifacts: a plain past tense ("lived in Lyon") counts as
+current, and word lists miss unusual wording. The same rules apply to every service, but such misses mostly hurt services that
+answer in long or combined sentences and rarely ones that return short single facts. Read the raw answers.
 
 A statement the service finally refuses to store is scored like any other: it is the service's answer, not an error.
 

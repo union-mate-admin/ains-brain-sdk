@@ -13,7 +13,7 @@ service returns facts with an end date (ended true: the service says it no longe
 
 `retries`: count every request the adapter sent again; the runner prints the total (no hidden retries).
 `refused`: count every statement the service gave a final "not stored" for. The case is still scored on what it kept: a
-refusal is the service's answer, not an error.
+refusal is the service's answer, not an error. `unknown`: the same, when the service itself cannot say what became of it.
 """
 
 TOP = 10
@@ -22,6 +22,7 @@ TOP = 10
 class MemoryService:
     retries = 0
     refused = 0
+    unknown = 0
 
     def new_user(self):
         raise NotImplementedError

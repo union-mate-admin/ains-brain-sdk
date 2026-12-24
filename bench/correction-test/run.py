@@ -42,7 +42,7 @@ def _facts(out):
 
 def run_case(svc, case):
     t0, answers, errors, user = time.monotonic(), {}, [], None
-    retries0, refused0 = getattr(svc, "retries", 0), getattr(svc, "refused", 0)
+    retries0, refused0, unknown0 = (getattr(svc, k, 0) for k in ("retries", "refused", "unknown"))
     try:
         user = svc.new_user()
         for step in case["steps"]:
@@ -61,7 +61,8 @@ def run_case(svc, case):
     checks = None if errors else scoring.score(case, answers)
     return {"id": case["id"], "answers": answers, "checks": checks,
             "groups": None if errors else scoring.by_group(checks), "errors": errors,
-            "retries": getattr(svc, "retries", 0) - retries0, "refused": getattr(svc, "refused", 0) - refused0, "seconds": round(time.monotonic() - t0, 2)}
+            "retries": getattr(svc, "retries", 0) - retries0, "refused": getattr(svc, "refused", 0) - refused0,
+            "unknown": getattr(svc, "unknown", 0) - unknown0, "seconds": round(time.monotonic() - t0, 2)}
 
 
 def table(records, groups, echo=print):
@@ -117,7 +118,7 @@ def main(argv=None):
                       f, indent=1, ensure_ascii=False)
     print()
     summary = table(records, groups)
-    print(f"retries sent: {sum(r['retries'] for _, r in records)}   statements the service refused: {sum(r['refused'] for _, r in records)}   raw answers: {out}")
+    print(f"retries sent: {sum(r['retries'] for _, r in records)}   statements the service refused: {sum(r['refused'] for _, r in records)}   outcome unknown: {sum(r['unknown'] for _, r in records)}   raw answers: {out}")
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"service": o.service, "started_utc": started, "groups": groups, "summary": summary,
                    "cases": [r for _, r in records]}, f, indent=1, ensure_ascii=False)

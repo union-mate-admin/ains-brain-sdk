@@ -1,11 +1,14 @@
 """Scoring: fixed string rules, the same for every service. No model grades anything, no thresholds.
 
-This is word-list scoring. A returned fact "shows" a value when the value is a case-insensitive substring of the fact's
-text and the text does not deny it, before the value ("no longer lives in Lyon", "moved from Lyon to Porto") or right
-after it ("Ingrid is no longer my manager"). Words that say a fact is over ("lived in Lyon until June", "her former city
-is Lyon") stop it from being current, but it still counts as shown for a date when it held.
+This is word-list scoring. Each place a value appears in a returned fact is read with the words around it, in its own clause:
+- denied: it does not hold ("has never lived in Graz", "not Lyon"). Never shown, at any date.
+- over: it held once and ended ("no longer lives in Lyon", "previously lived in Lyon", "moved from Lyon to Porto", "Ingrid was
+  the manager until June"). Not current, but shown when asked about a date in the past.
+- otherwise it is shown, and current unless the service marks the fact ended.
+So "used to live in Graz" is still wrong for someone who never lived there.
 
-Known artifact: a plain past tense ("lived in Lyon") is not seen as over, so it counts as current. Read the raw answers.
+Known artifacts: a plain past tense ("lived in Lyon") is not seen as over, and word lists miss unusual wording. Such misses
+mostly count against services that answer in long or combined sentences. Read the raw answers.
 
 answers: {ask key: [{"text": str, "ended": bool}, ...], "marked": int}. "Shown as current" = shown in a fact with ended false
 (a service that returns a fact with an end date marks it ended).
@@ -15,41 +18,53 @@ import unicodedata
 
 TOP = 10
 
-_NEG = r"(?:\b(?:no longer|never|not|used to|formerly|previously|stopped|quit)\b|n't\b)"
-_FROM = r"\b(?:moved from|switched from|changed from|left)\b"
-_SEP = r"(?:[^\w.,;!?]|(?<=\bdr)\.)+"                    # stays inside one clause ("Dr. Okafor" is one)
-_WORD = r"(?!(?:and|but|now)\b)\w+"
+_W = r"[\w'-]+"
+_GAP = r"(?:\s+(?!(?:to|by|with)\b)[\w'-]+)"                # a word between "from" / "former" / "replaced" and the value
+# where a clause ends: punctuation, or a word that starts the next part of the sentence
+_BREAK = re.compile(r"[.,;:!?()]|\s[-\u2013\u2014]+\s|\u2014|\b(?:and|but|now|before|after|since|when|because|while|then|so|having|"
+                    r"following|join|joining|moving|switching|who|which|where)\b")
+_NOT_BEFORE = re.compile(rf"(?:\b(?:never|not)|n't)(?:\s+{_W}){{0,6}}\s*$")
+_NOT_AFTER = re.compile(r"^\s+(?:is|was|has|does|did)(?:n't|\s+not|\s+never)\b")
+_OVER_BEFORE = re.compile(
+    rf"\b(?:no longer|used to|formerly|previously|stopped|quit)(?:\s+{_W}){{0,6}}\s*$"
+    rf"|\b(?:moved|switched|changed|transferred|migrated|went)\b.*\bfrom{_GAP}{{0,2}}\s*$"
+    rf"|\b(?:left|former|previous|ex|replaced|replacing|instead of|rather than){_GAP}{{0,3}}\s*$")
+_OVER_AFTER = re.compile(
+    rf"^\s+(?:is|was|are|were|has been)\s+(?:no longer|formerly|previously|replaced)\b"
+    rf"|^\s+(?:is|was)(?:\s+{_W}){{0,3}}\s+(?:former|previous|ex)\b"
+    rf"|^(?:\s+{_W}){{0,5}}\s+(?:until|till)\b")
 
 
 def norm(s):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(s or "")).casefold()).strip()
 
 
-def denied(value, text):
-    """The fact says the value does NOT hold (or stopped holding), in the same clause: a denial word at most 6 words before
-    it, a "from" word at most 1 before it, or "is no longer / is not / was never" right after it."""
-    v = re.escape(value)
-    return bool(re.search(rf"{_NEG}(?:{_SEP}{_WORD}){{0,6}}?{_SEP}{v}\b|{_FROM}(?:{_SEP}{_WORD}){{0,1}}?{_SEP}{v}\b"
-                          rf"|\b{v}{_SEP}(?:is|was|has been)\s+(?:no longer|not|never)\b", text or "", re.I))
+def _plain(text):
+    t = norm(text).replace("\u2019", "'").replace("\u2018", "'")
+    return re.sub(r"\b(dr|mr|mrs|ms|st)\.", r"\1", t)
 
 
-def over(value, text):
-    """The fact says the value held once and is over, without denying that it held."""
-    v = re.escape(value)
-    return bool(re.search(rf"\b(?:former|previous|ex)\b(?:{_SEP}{_WORD}){{0,3}}?{_SEP}{v}\b|\b{v}{_SEP}(?:until|till)\b", text or "", re.I))
-
-
-def _has(value, fact):
-    text = fact.get("text") or ""
-    return value.casefold() in text.casefold() and not denied(value, text)
+def reading(value, text):
+    """None when the value is not in the text; else "denied", "over" or "holds". One denial or ending in the text decides."""
+    t, seen = _plain(text), set()
+    for m in re.finditer(re.escape(_plain(value)) + r"\w*(?:'s)?", t):
+        before = _BREAK.split(t[:m.start()])[-1]
+        after = _BREAK.split(t[m.end():])[0]
+        if _NOT_BEFORE.search(before) or _NOT_AFTER.search(after):
+            seen.add("denied")
+        elif _OVER_BEFORE.search(before) or _OVER_AFTER.search(after):
+            seen.add("over")
+        else:
+            seen.add("holds")
+    return next((r for r in ("denied", "over", "holds") if r in seen), None)
 
 
 def shown(value, facts):
-    return any(_has(value, f) for f in facts)
+    return any(reading(value, f.get("text")) in ("over", "holds") for f in facts)
 
 
 def shown_current(value, facts):
-    return any(_has(value, f) and not f.get("ended") and not over(value, f.get("text")) for f in facts)
+    return any(reading(value, f.get("text")) == "holds" and not f.get("ended") for f in facts)
 
 
 def _rule(chk, answers):
@@ -66,7 +81,7 @@ def _rule(chk, answers):
     if rule == "not_shown":
         return not shown(v, facts)
     if rule == "current_only":          # shown, and no returned fact carrying it is ended
-        return shown_current(v, facts) and not any(_has(v, f) and f.get("ended") for f in facts)
+        return shown_current(v, facts) and not any(reading(v, f.get("text")) and f.get("ended") for f in facts)
     if rule == "gold_current":
         g = norm(v)
         return bool(g) and any(g in norm(f.get("text")) for f in facts[:TOP] if not f.get("ended"))
