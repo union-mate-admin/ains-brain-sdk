@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Your tutor still drills fractions months after a student moved to decimals? AINS Brain tracks dated facts and automatically marks old topics as superseded as your user progresses.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/export-ai-tutor-student-memory?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Need to generate a full learning portfolio without parsing fragmented chat logs? Storing dated facts with AINS Brain lets you pull an entire historical archive for any user in one call. The export endpoint returns complete JSON and is never refused for an empty prepaid balance, ensuring your data extraction never gets blocked. #EdTech\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/export-ai-tutor-student-memory?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Does your tutor app still drill old topics? AINS Brain tracks dated facts per user and flags superseded history automatically.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/export-ai-tutor-student-memory?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "What happens when a user requests an archive of their learning history and your chat logs are fragmented across months? If your agent lacks structured chronology, assembling that timeline is messy. With AINS Brain, dated facts are stored per user so new milestones supersede old ones automatically. When you need an audit or data download, you can export everything stored for that user as JSON in a single call. That export is never refused for an empty balance, so administrative reviews and user data extractions succeed even if prepaid credits run out.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/export-ai-tutor-student-memory?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "数ヶ月ぶりに再訪したユーザーに、AIが古い進捗のまま話しかけていませんか？AINS Brainなら日付付きで事実を保持し、知識の更新をsuperseded配列で自動管理。会話ログを漁ることなく、全履歴を1つのJSONとして取得できます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/export-ai-tutor-student-memory?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "学習進捗の更新、会話ログから追うのに疲弊していませんか？AINS Brainなら過去の事実と変更履歴を分離して保持し、全データをJSONで即座に取得できます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/export-ai-tutor-student-memory?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "チャット履歴が長引くにつれて、エージェントがユーザーの最新ステータスを見失ってしまうことはありませんか？ AINS Brainを使うと、日付付きの事実として記憶を蓄積できます。例えば「2月は分数、10月は小数」といった学習進捗の遷移も正しく整理され、過去の記述は更新分として識別されます。 さらに、exportUserを呼べば保存された全事実をまとめたJSONペイロードを1回で取得可能です。前払いクレジットが切れている状態でもデータのエクスポートは拒否されないため、管理レポートやユーザー向けバックアップの処理が止まる心配もありません。 #開発者\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/export-ai-tutor-student-memory?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Vergisst Ihr Lernassistent nach Monaten alte Themen und stellt falsche Aufgaben? Mit AINS Brain speichern Sie datierte Fakten chronologisch ab. Über die API exportieren Sie das gesamte historische Archiv jedes Nutzers als sauberes JSON – selbst dann, wenn das Abrechnungsguthaben aufgebraucht ist. #Softwareentwicklung\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/export-ai-tutor-student-memory?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Verliert Ihr digitaler Assistent den Faden, wenn Nutzer nach Monaten zu neuen Themen wechseln? Chatverläufe werden abgeschnitten, und veraltetes Wissen bleibt hängen. Mit AINS Brain erfassen Sie Fakten mit Zeitstempel. Neue Angaben lösen alte automatisch ab, sodass Ihr Agent stets den aktuellen Stand kennt. Braucht ein Nutzer oder eine Lehrkraft den gesamten Verlauf, liefert ein Aufruf von exportUser das komplette Archiv als JSON aus. Das funktioniert jederzeit ohne Unterbrechung: Datenexporte werden selbst bei leerem Prepaid-Guthaben nie verweigert. #Backend\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/export-ai-tutor-student-memory?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Votre agent ressort des exercices sur un sujet vieux de six mois parce que l'historique de discussion est tronqué ? Enregistrez des faits datés par utilisateur. La transition vers un nouveau sujet met automatiquement à jour le champ superseded pour suivre la progression réelle sans relire des journaux fragmentés. #Dev\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/export-ai-tutor-student-memory?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Un utilisateur revient après plusieurs mois d'absence, et votre agent lui parle comme s'il était encore sur sa leçon du premier jour ? Reconstituer son parcours à partir d'anciens journaux de dialogue fragmentés devient vite ingérable. Avec AINS Brain, chaque fait est stocké par date et par utilisateur. Quand une nouvelle étape d'apprentissage est enregistrée, les faits obsolètes sont identifiés dans la réponse. Et pour générer un bilan complet, l'appel exportUser extrait l'intégralité du dossier en JSON, même si vos crédits prépayés sont épuisés. #SoftwareEngineering\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/export-ai-tutor-student-memory?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "학생의 지난 학습 진도가 섞여 엉뚱한 문제를 내고 있나요? 날짜별 사실을 기록하고 이전 상태를 자동으로 대체해 현재 진도를 유지하세요.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/export-ai-tutor-student-memory?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "유저가 몇 달 만에 돌아왔을 때 에이전트가 이전 학습 상태에 머물러 있나요? AINS Brain을 사용하면 날짜가 지정된 사실을 사용자별로 격리해 저장하고, superseded 응답으로 진도 변경을 바로 확인합니다. 크레딧이 소진되어도 전체 학습 기록 JSON 내보내기는 거부되지 않고 안정적으로 작동합니다. #개발\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/export-ai-tutor-student-memory?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tu asistente confunde el progreso de un usuario porque el historial se cortó? Si pasa de fracciones a decimales meses después, necesitas hechos fechados. Con AINS Brain registras eventos en el tiempo y obtienes el archivo histórico completo en JSON con exportUser, incluso si tu saldo prepago se agota. #EdTech\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/export-ai-tutor-student-memory?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Seu tutor virtual se perde quando o estudante muda de assunto meses depois? Em vez de varrer logs de chat incompletos, o AINS Brain isola fatos datados por usuário. Com o método exportUser, você baixa todo o histórico cronológico em JSON de uma vez só, mesmo com saldo zerado na conta. #Desenvolvimento\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/export-ai-tutor-student-memory?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
