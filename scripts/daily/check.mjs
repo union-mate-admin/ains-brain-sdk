@@ -77,10 +77,10 @@ export function factProblems(text, bundle) {
     const path = (m[2] ?? m[3]).split("?")[0].replace(/[.:]+$/, "");
     if (!bundle.endpointOk(method, path)) out.push(`endpoint not in the API spec: ${method ? `${method} ` : ""}${path}`);
   }
-  // an example id ("user_1") that the article's own code quotes as a value, not as a key
+  // an example id ("user_1") that the article's own code gives to an id: userId = "user_1", user_id: "user_1"
   const ids = new Set();
   for (const b of codeBlocks(t)) {
-    for (const d of String(b.code ?? "").matchAll(/(?<!\[\s*)(["'])([a-z]+_\d+)\1(?!\s*:)/g)) ids.add(d[2]);
+    for (const d of String(b.code ?? "").matchAll(/(?:\w_id|\wId)["']?\s*[:=]\s*(["'])([a-z]+_\d+)\1/g)) ids.add(d[2]);
   }
   for (const m of t.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) {
     if (PLACEHOLDER_ID.test(m[1]) || ids.has(m[1])) continue;
@@ -359,6 +359,13 @@ export function codeProblems(body, bundle, { requireSample = false } = {}) {
         else for (const k of objectKeys(arg)) if (k !== "..." && !bundle.schemaProps[info.schema]?.has(k)) out.push(`${name}(): field not in ${info.schema}: ${k}`);
       } else if (info.kind === "string" && (isObj || !arg)) out.push(`${name}() takes an id string first, as in the SDK: ${name}(${info.params.split(",")[0]})`);
       else if (info.kind === "options" && isObj) for (const k of objectKeys(arg)) if (!sdk.requestOptions.has(k)) out.push(`${name}(): option not in the SDK: ${k}`);
+    }
+    // a write may answer "pending" (202), which has none of the result's fields: the sample must ask before it reads them
+    if (!/\bisPending\s*\(/.test(code)) {
+      for (const m of code.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*|\{[^}]*\})\s*=\s*await\s+[A-Za-z_$][\w$]*\.(retain|correct)\s*\(/g)) {
+        if (m[1].startsWith("{") || new RegExp(`(?<![\\w$.])${m[1].replace(/\$/g, "\\$")}\\s*\\??\\.\\s*[A-Za-z_$]`).test(code))
+          out.push(`${m[2]}() may answer pending: check isPending(...) before reading a field of its result, or do not read it`);
+      }
     }
     for (const m of code.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) {
       const n = m[1];

@@ -656,14 +656,26 @@ test("cost cap: an unknown writer id needs explicit prices; bad prices are refus
   assert.ok(!readFileSync(join(dir, "daily", START, "cost.json"), "utf8").includes("a-pricier-writer-9"), "the version is not written down");
 });
 
-test("facts: an example id the article's own code quotes as a value is not a field name (held back 2026-12-25)", async () => {
+test("code: a sample reads a write's result only after isPending (articles of 2026-12-14 and 2026-12-25)", async () => {
+  const { en, state } = await goodDay();
+  const code = (lines) => checkItem({ ...en, body: en.body.replace(/```ts\n[\s\S]*?```/, () => "```ts\n" + lines.join("\n") + "\n```") }, ctx(state)).results.code;
+  const head = ['import { AinsBrain, isPending } from "ains-brain";', "const brain = new AinsBrain({ apiKey: process.env.AINS_BRAIN_API_KEY! });"];
+  const write = 'const r = await brain.retain({ user_id: "user_1", text: "Hello." });';
+  assert.equal(code([...head, write, "console.log(r.units);"]), "fail");
+  assert.equal(code([...head, write.replace("const r", "const { units }"), "console.log(units);"]), "fail");
+  assert.equal(code([...head, write, "if (isPending(r)) console.log(r.request_id);", "else console.log(r.units);"]), "pass");
+  assert.equal(code([...head, write, "console.log(r);"]), "pass", "printing the whole answer reads no field");
+});
+
+test("facts: an example id the article's own code gives to an id is not a field name (held back 2026-12-25)", async () => {
   const { en, state } = await goodDay();
   const facts = (body) => checkItem({ ...en, body }, ctx(state)).results.facts;
   const code = (line) => en.body.replace(/```ts\n/, `\`\`\`ts\n${line}\n`);
   assert.notEqual(code("x"), en.body, "the sample article has a ts block");
-  assert.equal(facts(code('const who = "user_1";')), "pass");
-  assert.equal(facts(code('const who = "user_1";').replace(/\n## /, "\nThe id `user_1` is yours.\n\n## ")), "pass");
+  assert.equal(facts(code('const userId = "user_1";')), "pass");
+  assert.equal(facts(code('const userId = "user_1";').replace(/\n## /, "\nThe id `user_1` is yours.\n\n## ")), "pass");
   assert.equal(facts(code('const who = "made_up";')), "fail", "a name without a number is still checked");
+  assert.equal(facts(code('const key = "units_2";')), "fail", "a string that is not given to an id is still checked");
   assert.equal(facts(code('const x = { "units_2": 1 };')), "fail", "a quoted key is still checked");
   assert.equal(facts(code('const x = data["units_2"];')), "fail", "a looked-up field is still checked");
   assert.equal(facts(en.body.replace(/\n## /, "\nRead units_2 next.\n\n## ")), "fail", "prose alone is still checked");
