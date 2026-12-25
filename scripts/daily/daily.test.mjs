@@ -656,6 +656,19 @@ test("cost cap: an unknown writer id needs explicit prices; bad prices are refus
   assert.ok(!readFileSync(join(dir, "daily", START, "cost.json"), "utf8").includes("a-pricier-writer-9"), "the version is not written down");
 });
 
+test("facts: an example id the article's own code quotes as a value is not a field name (held back 2026-12-25)", async () => {
+  const { en, state } = await goodDay();
+  const facts = (body) => checkItem({ ...en, body }, ctx(state)).results.facts;
+  const code = (line) => en.body.replace(/```ts\n/, `\`\`\`ts\n${line}\n`);
+  assert.notEqual(code("x"), en.body, "the sample article has a ts block");
+  assert.equal(facts(code('const who = "user_1";')), "pass");
+  assert.equal(facts(code('const who = "user_1";').replace(/\n## /, "\nThe id `user_1` is yours.\n\n## ")), "pass");
+  assert.equal(facts(code('const who = "made_up";')), "fail", "a name without a number is still checked");
+  assert.equal(facts(code('const x = { "units_2": 1 };')), "fail", "a quoted key is still checked");
+  assert.equal(facts(code('const x = data["units_2"];')), "fail", "a looked-up field is still checked");
+  assert.equal(facts(en.body.replace(/\n## /, "\nRead units_2 next.\n\n## ")), "fail", "prose alone is still checked");
+});
+
 test("facts: a variable the article's own code declares may be named in prose; its members and other names are still checked", async () => {
   const { en, state } = await goodDay();
   const name = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/.exec(en.body)?.[1];

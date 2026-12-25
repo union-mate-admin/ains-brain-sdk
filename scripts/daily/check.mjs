@@ -77,8 +77,13 @@ export function factProblems(text, bundle) {
     const path = (m[2] ?? m[3]).split("?")[0].replace(/[.:]+$/, "");
     if (!bundle.endpointOk(method, path)) out.push(`endpoint not in the API spec: ${method ? `${method} ` : ""}${path}`);
   }
+  // an example id ("user_1") that the article's own code quotes as a value, not as a key
+  const ids = new Set();
+  for (const b of codeBlocks(t)) {
+    for (const d of String(b.code ?? "").matchAll(/(?<!\[\s*)(["'])([a-z]+_\d+)\1(?!\s*:)/g)) ids.add(d[2]);
+  }
   for (const m of t.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) {
-    if (PLACEHOLDER_ID.test(m[1])) continue;
+    if (PLACEHOLDER_ID.test(m[1]) || ids.has(m[1])) continue;
     if (!bundle.fields.has(m[1])) out.push(`field name not in the API spec or SDK: ${m[1]}`);
   }
   // a variable the article's own code sample declares may be named in prose (its members are still checked)
@@ -89,7 +94,7 @@ export function factProblems(text, bundle) {
   }
   for (const m of proseOf(t).matchAll(/`([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)(?:\(\))?`/g)) {
     for (const [i, part] of m[1].split(".").entries()) {
-      if (i === 0 && own.has(part)) continue;
+      if (i === 0 && (own.has(part) || ids.has(part))) continue;
       if (/^[A-Z0-9_]+$/.test(part) || PLACEHOLDER_ID.test(part)) continue; // environment variable names or documented placeholder tokens
       if (!bundle.fields.has(part) && !bundle.sdk.exports.has(part)) out.push(`name not in the API spec or SDK: ${part}`);
     }
