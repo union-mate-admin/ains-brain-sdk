@@ -77,6 +77,7 @@ function sdkSummary(bundle) {
   const out = (n) => `${n}: ${[...(bundle.schemaProps[n] ?? [])].join(", ")}`;
   return [
     'Package: ains-brain (npm). Import: import { AinsBrain, isPending } from "ains-brain";',
+    "retain and correct may answer pending (202) instead of a result: read a field of their result only after if (isPending(x)) { ... } else { ... }.",
     "Client: const brain = new AinsBrain({ apiKey: process.env.AINS_BRAIN_API_KEY! });",
     `Client options: ${[...bundle.sdk.clientOptions].join(", ")}. Per-call options (last argument): ${[...bundle.sdk.requestOptions].join(", ")}.`,
     `Other exports: ${[...bundle.sdk.exports].filter((e) => /Error$|^isPending$|^DEFAULT_/.test(e)).join(", ")}.`,
