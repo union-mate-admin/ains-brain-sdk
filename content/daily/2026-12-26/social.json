@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Did a dropped connection double-charge your memory write? Passing an Idempotency-Key guarantees the user fact is written once and metered once, even on network failure.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/handling-retries-safely-companion-app?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "What happens when a mobile user submits a journal update and the connection drops? Without protection, retrying can duplicate memory entries and drain metered credit. Using an Idempotency-Key ensures AINS Brain stores the user fact once and charges once, returning the original response on retried writes. #softwareengineering\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/handling-retries-safely-companion-app?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Tired of duplicate writes after network drops? Reusing an Idempotency-Key lets your app safely retry memory saves without double charges.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/handling-retries-safely-companion-app?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "Did a dropped socket during a user update leave your backend unsure if the record landed? On metered systems, blind retries risk duplicate entries and double-charging your prepaid credits. When storing user facts from raw text, you can attach an Idempotency-Key to your request. If a connection drops, retrying with that exact same key instructs AINS Brain to return the original saved answer instead of re-running the write. You get the stored facts, history updates, and units without paying twice for the same sentence.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/handling-retries-safely-companion-app?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "通信切断によるAPI再試行で、二重課金やデータの重複登録が起きていませんか？AINS BrainではIdempotency-Keyを指定してリトライすることで、処理の再実行を防ぎ、保存済みの事実データをそのまま受け取れます。東京リージョンでベータ提供中。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/handling-retries-safely-companion-app?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "モバイル通信が切れた後の再送信で重複課金していませんか？AINS Brainなら同一キーでの再試行で書き込みと課金を1回に抑えられます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/handling-retries-safely-companion-app?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "通信不安定な環境でユーザーの入力が途切れた際、安易なリトライで同じ記憶が重複登録されたりクレジットが余計に消費されたりしていませんか？ AINS Brainのメモリストレージでは、リクエスト時にIdempotency-Keyを付与することで安全な再試行が可能です。切断後に同じキーで再送信しても、処理は1回だけ保存・課金され、保存済みの事実データが返されます。古い事実は履歴に残しつつ新しい事実への置き換えも行われます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/handling-retries-safely-companion-app?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Verbindungsabbruch genau beim Speichern von Nutzerdaten? Wiederholungsversuche führen oft zu doppelten Einträgen oder doppelter Abrechnung. Mit Idempotenzschlüsseln in AINS Brain wird ein Schreibvorgang exakt einmal gespeichert und abgerechnet – selbst wenn die Verbindung vor dem Empfang der Serverantwort abreißt. #Softwareentwicklung\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/handling-retries-safely-companion-app?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Was passiert in Ihrer App, wenn ein mobiler Schreibvorgang nach einem Timeout wiederholt werden muss? Ohne Schutz drohen doppelte Daten und unnötiger Guthabenverbrauch bei nutzungsbasierten Diensten. Mit AINS Brain übergeben Sie bei Aufrufen wie `brain.retain` einen festen Idempotenzschlüssel. Bricht die Netzwerkverbindung ab, senden Sie die Anfrage mit demselben Schlüssel erneut. Der Dienst erkennt den Schlüssel, liefert die bereits gespeicherte Antwort zurück und schützt Ihr Prepaid-Guthaben vor Mehrfachabrechnungen. #Webentwicklung\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/handling-retries-safely-companion-app?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Connexion perdue juste après l'envoi d'une donnée ? Sans précaution, renvoyer la requête crée des doublons et entame vos crédits prépayés. En passant une Idempotency-Key à AINS Brain, l'écriture n'est exécutée et facturée qu'une seule fois : les faits récents remplacent les anciens sans risque. #ArchitectureLogicielle\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/handling-retries-safely-companion-app?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Votre application mobile perd la connexion au moment précis où elle enregistre un fait utilisateur : la requête a-t-elle abouti ou disparu ? Renvoyer l'appel à l'aveugle risque de doubler la facturation sur vos crédits prépayés et de corrompre l'historique. En associant une clé d'idempotence à votre appel dans AINS Brain, le service détecte la retentative. Si l'écriture initiale a réussi, il renvoie directement les faits stockés sans réexécuter le traitement ni facturer deux fois. L'ancien fait reste consigné dans l'historique pendant que le plus récent prend sa place.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/handling-retries-safely-companion-app?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "모바일 네트워크 오류로 요청을 재시도할 때 중복 과금이 걱정되시나요? AINS Brain은 멱등성 키로 단 한 번만 저장하고 청구합니다. #개발자\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/handling-retries-safely-companion-app?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "불안정한 네트워크 때문에 저널 업데이트 응답을 받지 못해 재전송했다가, 똑같은 내용이 두 번 기록되거나 요금이 이중 청구된 적 있으신가요? AINS Brain의 retain 기능에 Idempotency-Key를 지정해 전송하면, 연결이 끊겨 동일한 키로 재시도하더라도 작업을 다시 실행하지 않고 기존에 저장된 사실 답변을 반환합니다. 중복 저장과 선불 크레딧 낭비를 방지하세요.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/handling-retries-safely-companion-app?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Un fallo de red en móvil provocó que tu app cobre dos veces por registrar la misma frase de un usuario? Con AINS Brain puedes enviar un Idempotency-Key en cada reintento: el servicio guarda los hechos fechados una sola vez, protege el saldo prepago y devuelve la respuesta sin duplicar el trabajo. #DesarrolloSoftware\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/handling-retries-safely-companion-app?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "A conexão caiu bem na hora de salvar o dado do usuário? Sem controle, reenviar a requisição duplica fatos e gasta créditos à toa. No AINS Brain, usar uma Idempotency-Key no POST /v1/memories garante que o fato seja registrado e cobrado apenas uma única vez, devolvendo a resposta salva sem retrabalho. #Desenvolvimento\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/handling-retries-safely-companion-app?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
