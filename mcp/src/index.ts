@@ -65,7 +65,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
 
   const server = new McpServer({
     name: "ains-brain",
-    version: "0.1.0",
+    version: "0.1.2",
   });
 
   server.tool(
@@ -77,6 +77,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
       occurred_at: z.string().optional().describe("Optional ISO-8601 timestamp with timezone (e.g. 2026-03-01T10:00:00Z) for when this happened."),
       as_user_id: z.string().optional().describe("Optional acting user ID when writing under a read_write sharing grant (AINS-As-User header)."),
     },
+    { title: "Store a memory", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     async ({ user_id, text, occurred_at, as_user_id }) => {
       try {
         const uid = resolveUserId(user_id);
@@ -100,6 +101,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
       as_of: z.string().optional().describe("Optional ISO-8601 timestamp with timezone to query what was true at a past date."),
       as_user_id: z.string().optional().describe("Optional acting user ID when reading under a sharing grant."),
     },
+    { title: "Recall facts", readOnlyHint: true, openWorldHint: true },
     async ({ user_id, query, limit, as_of, as_user_id }) => {
       try {
         const uid = resolveUserId(user_id);
@@ -124,6 +126,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
       note: z.string().max(2000).optional().describe("Optional explanation recorded on the fact's change history."),
       as_user_id: z.string().optional().describe("Optional acting user ID (only allowed for kind='update' under a read_write grant)."),
     },
+    { title: "Correct a fact", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ user_id, fact_id, kind, note, as_user_id }) => {
       try {
         const uid = resolveUserId(user_id);
@@ -147,6 +150,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
       cursor: z.string().optional().describe("Pagination cursor from a previous brain_list_facts response."),
       as_user_id: z.string().optional().describe("Optional acting user ID under a sharing grant."),
     },
+    { title: "List a user's facts", readOnlyHint: true, openWorldHint: true },
     async ({ user_id, as_of, limit, cursor, as_user_id }) => {
       try {
         const uid = resolveUserId(user_id);
@@ -171,6 +175,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
       fact_id: z.string().min(1).describe("The fact ID to inspect."),
       as_user_id: z.string().optional().describe("Optional acting user ID under a sharing grant."),
     },
+    { title: "Read a fact's history", readOnlyHint: true, openWorldHint: true },
     async ({ user_id, fact_id, as_user_id }) => {
       try {
         const uid = resolveUserId(user_id);
@@ -191,6 +196,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
     {
       user_id: z.string().optional().describe("Opaque end-user ID. Optional if AINS_BRAIN_DEFAULT_USER_ID is set."),
     },
+    { title: "Export a user's memory", readOnlyHint: true, openWorldHint: true },
     async ({ user_id }) => {
       try {
         const uid = resolveUserId(user_id);
@@ -209,6 +215,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
       user_id: z.string().optional().describe("Opaque end-user ID. Optional if AINS_BRAIN_DEFAULT_USER_ID is set."),
       confirm: z.boolean().describe("Must be true to confirm irreversible deletion of this user's memory."),
     },
+    { title: "Delete a user's memory", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     async ({ user_id, confirm }) => {
       try {
         if (!confirm) {
@@ -227,6 +234,7 @@ export function createAinsBrainMcpServer(options: AinsBrainMcpOptions = {}): Mcp
     "brain_status",
     "Check whether the AINS Brain API is healthy and ready to serve memory.",
     {},
+    { title: "Check service status", readOnlyHint: true, openWorldHint: true },
     async () => {
       try {
         const res = await client.request("GET", "/v1/status", { auth: false });

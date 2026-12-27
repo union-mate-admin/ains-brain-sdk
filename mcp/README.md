@@ -12,6 +12,8 @@ Start in 30 seconds with a **free sandbox key** (`ainsb_test_...`, no card requi
 
 Visit [AINS Brain on Glama](https://glama.ai/mcp/servers/union-mate/ains-brain-sdk) to browse the server's tools, check its quality score, or test it online using [MCP Inspector](https://glama.ai/mcp/inspector).
 
+A test key is a sandbox for trying the calls: it stores each sentence as given, so a newer fact doesn't replace an older one, `occurred_at` is ignored, and what you store is cleared after 24 hours. To see facts change over time on your own data, use a live key. New accounts get US$10 of live credit, with no card.
+
 ## Quick Setup
 
 ### Claude Desktop / Cursor / Windsurf / Antigravity (`mcpServers`)

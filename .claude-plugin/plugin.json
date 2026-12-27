@@ -1,7 +1,7 @@
 {
   "name": "ains-brain",
   "displayName": "AINS Brain",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Long-term memory for AI agents that keeps up when facts change: dated facts, the sentence each came from, and what was true on a past date.",
   "author": { "name": "AINS", "url": "https://brain.ai-no-te.io" },
   "homepage": "https://dev-brain.ai-no-te.io/docs/coding-agents?ref=claude-plugin",
@@ -12,7 +12,7 @@
     "api_key": {
       "type": "string",
       "title": "AINS Brain API key",
-      "description": "Create a free test key (ainsb_test_...) at https://dev-brain.ai-no-te.io?ref=claude-plugin",
+      "description": "Create a key at https://dev-brain.ai-no-te.io?ref=claude-plugin. A test key (ainsb_test_...) is free and only for trying the calls; use a live key (ainsb_live_...) for real memory.",
       "sensitive": true,
       "required": true
     }
@@ -20,7 +20,7 @@
   "mcpServers": {
     "ains-brain": {
       "command": "npx",
-      "args": ["-y", "ains-brain-mcp"],
+      "args": ["-y", "ains-brain-mcp@0.1.1"],
       "env": { "AINS_BRAIN_API_KEY": "${user_config.api_key}", "AINS_BRAIN_DEFAULT_USER_ID": "me" }
     }
   }
