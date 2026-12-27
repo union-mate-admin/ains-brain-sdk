@@ -755,3 +755,11 @@ test("facts copied for the writer hold no test records", () => {
   assert.doesNotMatch(text, /"tests"|"passed"|research\/|RESULTS\.md/);
   assert.doesNotMatch(text, /\{(gateway|billing|console)\./, "configured numbers are filled in");
 });
+
+test("the writer is given its use case's own docs page to link, and is not asked for a json block", () => {
+  const pages = new Set(bundle.raw.pages.pages.map((p) => p.slug));
+  for (const t of topics) assert.ok(pages.has(t.use_case), `${t.id}: no page for ${t.use_case}`);
+  const { system } = requestFor("source", { topic: topics[0], bundle, date: START });
+  assert.ok(system.includes(`/docs/use-cases/${topics[0].use_case} `));
+  assert.match(system, /no ```json block/);
+});
