@@ -681,6 +681,34 @@ test("facts: an example id the article's own code gives to an id is not a field 
   assert.equal(facts(en.body.replace(/\n## /, "\nRead units_2 next.\n\n## ")), "fail", "prose alone is still checked");
 });
 
+test("facts: an example id made of words is skipped only where the code gives it to an id (held back 2026-12-22)", async () => {
+  const { en, state } = await goodDay();
+  const facts = (body) => checkItem({ ...en, body }, ctx(state)).results.facts;
+  const code = (line) => en.body.replace(/```ts\n/, `\`\`\`ts\n${line}\n`);
+  assert.equal(facts(code('const x = { to_user_id: "delegate_user" };')), "pass");
+  assert.equal(facts(code('const x = { asUserId: "delegate_user" };')), "pass");
+  assert.equal(facts(code('const x = { text: "made_up" };')), "fail", "given to something else");
+  assert.equal(facts(code('const x = { made_up: "delegate_user" };')), "fail", "a wrong key");
+  assert.equal(facts(code('const x = { made_up_id: "delegate_user" };')), "fail", "a wrong key that ends like an id");
+  assert.equal(facts(code('const x = { to_user_id: "delegate_user" };\nconsole.log(r.delegate_user);')), "fail", "read as a field elsewhere");
+  assert.equal(facts(code('const x = { to_user_id: "made_up" };').replace(/\n## /, "\nRead `made_up` next.\n\n## ")), "fail", "named in the text");
+});
+
+test("code: an object passed by name is checked like one written in the call (held back 2026-12-26)", async () => {
+  const { en, state } = await goodDay();
+  const code = (...lines) => checkItem({ ...en, body: en.body.replace(/```ts\n[\s\S]*?```/, () => ["```ts", 'import { AinsBrain } from "ains-brain";', "const brain = new AinsBrain({ apiKey: process.env.AINS_BRAIN_API_KEY! });", ...lines, "```"].join("\n")) }, ctx(state)).results.code;
+  const payload = 'const payload = {\n  user_id: "user-42",\n  text: "Tea; not coffee, {please}.",\n};', call = 'await brain.retain(payload, { idempotencyKey: "key-one" });';
+  assert.equal(code(payload, call), "pass");
+  assert.equal(code(payload.replace("text:", "texts:"), call), "fail", "a wrong field in it");
+  assert.equal(code(call), "fail", "never declared");
+  assert.equal(code('const payload = "Tea.";', call), "fail", "not an object");
+  assert.equal(code("const payload = [{ text: \"Tea.\" }];", call), "fail", "a list");
+  assert.equal(code(payload.replace("const", "let"), call), "fail", "may be replaced later");
+  assert.equal(code(payload, 'payload.texts = "Tea.";', call), "fail", "changed later");
+  assert.equal(code(payload, 'payload["texts"] = "Tea.";', call), "fail", "changed later through brackets");
+  assert.equal(code(payload, "function again() {", payload, "}", call), "fail", "declared twice");
+});
+
 test("facts: a variable the article's own code declares may be named in prose; its members and other names are still checked", async () => {
   const { en, state } = await goodDay();
   const name = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/.exec(en.body)?.[1];
