@@ -82,7 +82,9 @@ export function factProblems(text, bundle) {
   for (const b of codeBlocks(t)) {
     for (const d of String(b.code ?? "").matchAll(/(?:\w_id|\wId)["']?\s*[:=]\s*(["'])([a-z]+_\d+)\1/g)) ids.add(d[2]);
   }
-  for (const m of t.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) {
+  // an example id made of words only ("delegate_user") could be a wrong field name, so it is skipped only where the code gives it to an id
+  const checked = codeBlocks(t).reduce((all, b) => all.replace(b.code, () => b.code.replace(/((?:\w_id|\wId)["']?\s*[:=]\s*)(["'])[a-z][a-z0-9]*(?:_[a-z0-9]+)+\2/g, '$1""')), t);
+  for (const m of checked.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) {
     if (PLACEHOLDER_ID.test(m[1]) || ids.has(m[1])) continue;
     if (!bundle.fields.has(m[1])) out.push(`field name not in the API spec or SDK: ${m[1]}`);
   }
@@ -124,6 +126,26 @@ function firstArg(code, i) {
     else if (c === "," && depth === 0) return code.slice(i + 1, j).trim();
   }
   return code.slice(i + 1).trim();
+}
+/** The object literal behind a name passed to a call: `const payload = { … }`, declared once in the sample and never changed. Otherwise the name itself. */
+function objectBehind(arg, code) {
+  if (!/^[A-Za-z_$][\w$]*$/.test(arg)) return arg;
+  const name = arg.replace(/\$/g, "\\$&");
+  const declared = [...code.matchAll(new RegExp(`(?<![\\w$.])(const|let|var)\\s+${name}\\s*(?::\\s*[\\w$.]+\\s*)?=(?!=)\\s*`, "g"))];
+  if (declared.length !== 1 || declared[0][1] !== "const") return arg;
+  const changed = new RegExp(`(?<![\\w$.])${name}\\s*(?:\\.|\\[)[^;\\n]*?(?<![=!<>])=(?![=>])|(?:\\bdelete\\s+|\\bObject\\.assign\\s*\\(\\s*)${name}(?![\\w$])`);
+  if (changed.test(code)) return arg;
+  const from = declared[0].index + declared[0][0].length;
+  if (code[from] !== "{") return arg;
+  let depth = 0, quote = null;
+  for (let j = from; j < code.length; j++) {
+    const c = code[j];
+    if (quote) { if (c === "\\") j++; else if (c === quote) quote = null; continue; }
+    if (c === '"' || c === "'" || c === "`") quote = c;
+    else if ("({[".includes(c)) depth++;
+    else if (")}]".includes(c) && --depth === 0) return code.slice(from, j + 1);
+  }
+  return arg;
 }
 /** Top-level keys of an object literal `{ a, b: 1, ...c }`. */
 function objectKeys(lit) {
@@ -355,8 +377,9 @@ export function codeProblems(body, bundle, { requireSample = false } = {}) {
       const arg = firstArg(code, m.index + m[0].length - 1);
       const isObj = arg.startsWith("{");
       if (info.kind === "object") {
-        if (!isObj) out.push(`${name}() takes an object (${info.schema})`);
-        else for (const k of objectKeys(arg)) if (k !== "..." && !bundle.schemaProps[info.schema]?.has(k)) out.push(`${name}(): field not in ${info.schema}: ${k}`);
+        const given = objectBehind(arg, code);
+        if (!given.startsWith("{")) out.push(`${name}() takes an object (${info.schema})`);
+        else for (const k of objectKeys(given)) if (k !== "..." && !bundle.schemaProps[info.schema]?.has(k)) out.push(`${name}(): field not in ${info.schema}: ${k}`);
       } else if (info.kind === "string" && (isObj || !arg)) out.push(`${name}() takes an id string first, as in the SDK: ${name}(${info.params.split(",")[0]})`);
       else if (info.kind === "options" && isObj) for (const k of objectKeys(arg)) if (!sdk.requestOptions.has(k)) out.push(`${name}(): option not in the SDK: ${k}`);
     }
