@@ -19,7 +19,10 @@ says why. The repository is the record.
 1. **Write** (`scripts/daily/write.mjs`). Picks the topic used longest ago from `content/topics.json` (98 topics;
    none repeats within 60 days). Gives the writer that topic, the facts it may cite (from `content/facts/`), the SDK's
    method signatures read from `ts/src/index.ts`, and the rules. Writes 600 to 900 words of tutorial with a TypeScript
-   sample, then the seven translations. A draft that fails the checks gets one repair attempt.
+   sample, then the seven translations. An English draft that fails the checks gets
+   two repairs, then a second draft is written the same way. If that fails too, the day is held back: nothing is
+   translated or posted, and the run ends as failed. Running that day again by hand (`day` input) writes the same topic
+   anew. A translation gets one repair.
 2. **Back-translation.** A translation is translated back to English and the writer scores whether the meaning
    matches the source (pass: same meaning and a score of 0.8 or more). Every item is checked until 10 in a row pass in
    that language, then 1 in 7. The result is stored in the item (`back_translation`). A failure blocks that item and

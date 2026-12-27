@@ -77,10 +77,10 @@ export function factProblems(text, bundle) {
     const path = (m[2] ?? m[3]).split("?")[0].replace(/[.:]+$/, "");
     if (!bundle.endpointOk(method, path)) out.push(`endpoint not in the API spec: ${method ? `${method} ` : ""}${path}`);
   }
-  // an example id ("user_1") that the article's own code gives to an id: userId = "user_1", user_id: "user_1"
+  // an example id ("user_1", "delegate_user") that the article's own code gives to an id: userId = "user_1", user_id: "user_1"
   const ids = new Set();
   for (const b of codeBlocks(t)) {
-    for (const d of String(b.code ?? "").matchAll(/(?:\w_id|\wId)["']?\s*[:=]\s*(["'])([a-z]+_\d+)\1/g)) ids.add(d[2]);
+    for (const d of String(b.code ?? "").matchAll(/(?:\w_id|\wId)["']?\s*[:=]\s*(["'])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\1/g)) ids.add(d[2]);
   }
   for (const m of t.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) {
     if (PLACEHOLDER_ID.test(m[1]) || ids.has(m[1])) continue;
@@ -124,6 +124,24 @@ function firstArg(code, i) {
     else if (c === "," && depth === 0) return code.slice(i + 1, j).trim();
   }
   return code.slice(i + 1).trim();
+}
+/** The object literal a sample gives a constant (`const payload = { ... }`), when nothing in the sample changes it later;
+ *  otherwise the name itself. */
+function constObject(code, name) {
+  if (!/^[A-Za-z_$][\w$]*$/.test(name)) return name;
+  const id = name.replace(/\$/g, "\\$");
+  const found = [...code.matchAll(new RegExp(`(?<![\\w$.])const\\s+${id}\\s*(?::\\s*\\w+\\s*)?=\\s*(?=\\{)`, "g"))];
+  if (found.length !== 1 || new RegExp(`(?<![\\w$.])${id}\\s*(?:\\.\\s*[\\w$]+|\\[[^\\]]*\\])\\s*=(?!=)`).test(code)) return name;
+  const start = found[0].index + found[0][0].length;
+  let depth = 0, quote = null;
+  for (let j = start; j < code.length; j++) {
+    const c = code[j];
+    if (quote) { if (c === "\\") j++; else if (c === quote) quote = null; continue; }
+    if (c === '"' || c === "'" || c === "`") quote = c;
+    else if ("({[".includes(c)) depth++;
+    else if (")}]".includes(c) && --depth === 0) return code.slice(start, j + 1);
+  }
+  return name;
 }
 /** Top-level keys of an object literal `{ a, b: 1, ...c }`. */
 function objectKeys(lit) {
@@ -352,7 +370,8 @@ export function codeProblems(body, bundle, { requireSample = false } = {}) {
       if (receivers.has(recv) && !info) { out.push(`not an SDK call: ${recv}.${name}()`); continue; }
       if (!info) { if (!BUILTIN_CALLS.has(name)) out.push(`call not in the SDK or the language's built-ins: .${name}()`); continue; }
       samples++;
-      const arg = firstArg(code, m.index + m[0].length - 1);
+      let arg = firstArg(code, m.index + m[0].length - 1);
+      if (info.kind === "object") arg = constObject(code, arg);
       const isObj = arg.startsWith("{");
       if (info.kind === "object") {
         if (!isObj) out.push(`${name}() takes an object (${info.schema})`);

@@ -1,5 +1,4 @@
 {
-  "about": "What AINS Brain does, one entry per feature, with its status and the tests that cover it. Statuses: ready = built and tested end to end against the services (the API service's tests run on in-memory stores with a stand-in of the memory service), live from launch; preview = built, but its behaviour is tested only against a stand-in so far, or it is not yet published; planned = not built. No launch date is set. Each test named here passed in the last full run (dev/test.sh: this repo's tests, and the named tests in the API's and billing's repos).",
   "launch": {
     "date": "2026-12-07",
     "plain": "Live in public beta (Tokyo region, asia-northeast1). Free test keys available with no card; live keys use prepaid credit."
@@ -10,338 +9,126 @@
       "name": "Store what an end user said",
       "status": "preview",
       "does": "POST /v1/memories stores text for one end user as facts, each with the sentence it came from and when it was said. A newer fact about the same thing replaces the older one, and the older one stays in history.",
-      "does_not": "It does not store files, images or audio. It does not decide on its own that a stored fact was never true. Not yet tested end to end against the live memory service: this behaviour is tested against a stand-in.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "contract: every SDK method sends a valid request, and together they cover every operation"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestEverySuccessfulCallWritesExactlyOneEventWithTheRightOpAndUnits"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestTextAlreadyStoredIsNotChargedAndSaysSo"
-        }
-      ]
+      "does_not": "It does not store files, images or audio. It does not decide on its own that a stored fact was never true. Known gap: now and then a change leaves the old value listed beside the new one (two of ninety-six questions in four live test runs where each fact changed once; eleven of ninety-six changes in a later test, on our test service, where one fact changed many times)."
     },
     {
       "id": "recall",
       "name": "Recall facts for a question",
       "status": "preview",
-      "does": "POST /v1/recall returns the facts that answer a plain-words question, closest match first, each with its source sentence, when it was said, and a sentence on where it came from.",
-      "does_not": "It does not write an answer for you; it returns facts. It does not search across end users unless one granted access. Not yet tested end to end against the live memory service: this behaviour is tested against a stand-in.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "contract: every SDK method sends a valid request, and together they cover every operation"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestAReadWithAKeyReplaysTheFirstAnswerAndDoesNoNewWork"
-        }
-      ]
+      "does": "POST /v1/recall returns the facts that answer a plain-words question, closest match first, each with when it was said, a sentence on where it came from, and its source sentence unless that message also held a statement since corrected as untrue.",
+      "does_not": "It does not write an answer for you; it returns facts. It does not search across end users unless one granted access."
     },
     {
       "id": "as_of",
       "name": "Ask what was true at a past date",
       "status": "preview",
       "does": "as_of on recall and on the fact list answers with the facts true at that time, as known now: the old address before a move, the new one after. A fact found never true never appears.",
-      "does_not": "Test keys: occurred_at is not applied, so as_of answers by the demo person's dates only.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "supersession, as_of, update, never_true, 409 on a closed fact, per-fact history"
-        },
-        {
-          "repo": "public-sdk",
-          "run": "bench/correction-test",
-          "group": "earlier_date",
-          "passed": 12,
-          "total": 12,
-          "runs": 2,
-          "on": "2026-12-10",
-          "where": "staging, which runs production's release",
-          "url": "https://github.com/union-mate/ains-brain-sdk/tree/main/bench/correction-test",
-          "raw": "ops/marketing/launch/correction_test_rerun_2026-12-10/ (run3-results.json, run4-results.json)"
-        }
-      ]
+      "does_not": "Test keys: occurred_at is not applied, so as_of answers by the demo person's dates only."
     },
     {
       "id": "corrections",
       "name": "Update or never true",
       "status": "preview",
       "does": "POST /v1/corrections marks a fact either update (it was true and no longer is; kept in history) or never_true (it was never right; hidden from every view, past ones included). never_true is for the end user's own correction, and only the memory's owner may send it.",
-      "does_not": "It does not edit a fact's text; store the new value with retain. Not yet tested end to end against the live memory service: this behaviour is tested against a stand-in.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "supersession, as_of, update, never_true, 409 on a closed fact, per-fact history"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestReadWriteAllowsWritesAndUpdatesButNeverTrueStaysWithTheOwner"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestHistoryAndCorrectionsWorkOnTheCannedData"
-        }
-      ]
+      "does_not": "It does not edit a fact's text; store the new value with retain. Known gap: one of forty corrections in four live test runs was lost while we were releasing a new version."
     },
     {
       "id": "history",
       "name": "Per-fact history",
       "status": "preview",
       "does": "GET /v1/users/{user_id}/history?fact_id= lists every change to one fact, oldest first: recorded, superseded (with the fact that replaced it), update, never_true, closed, with notes.",
-      "does_not": "It does not show other end users' history. Not yet tested end to end against the live memory service: this behaviour is tested against a stand-in.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "supersession, as_of, update, never_true, 409 on a closed fact, per-fact history"
-        }
-      ]
+      "does_not": "It does not show other end users' history. Not yet tested end to end against the live memory service: this behaviour is tested against a stand-in."
     },
     {
       "id": "delete",
       "name": "Delete everything for one end user",
       "status": "ready",
       "does": "DELETE /v1/users/{user_id} (and the console's End users page) deletes every fact, history, grant and access record of that end user, and returns a receipt. It is free and never refused for an empty balance.",
-      "does_not": "Copies kept by the cloud storage provider's own recovery mechanism can remain for that provider's recovery period (not yet confirmed for this deployment). The hosting provider's request logs keep URLs, which can contain the end-user id, for their retention period.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "a deletion's receipt replays under its key only while nothing was stored for the user since; else it deletes again with a new receipt (public and console)"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestDeleteRemovesEverythingForTheUserAndANewStartIsEmpty"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestDeletingAUserForgetsTheirGrantsBothWays"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestTheConsoleCanDeleteAndExportAnEndUser"
-        }
-      ]
+      "does_not": "Deleted copies stay restorable by us for 7 days through the cloud storage provider's own recovery feature, then are gone. The hosting provider's request logs keep URLs, which can contain the end-user id, for their retention period."
     },
     {
       "id": "export",
       "name": "Export everything for one end user",
       "status": "ready",
       "does": "GET /v1/users/{user_id}/export returns everything stored for that end user as JSON. It is never refused for an empty balance.",
-      "does_not": "Exports above {gateway.export.max_bytes|mib} are refused with 413. The console downloads exports up to {console.export_max|mib}; larger ones go through the API.",
-      "tests": [
-        {
-          "repo": "gateway",
-          "name": "TestExportRoundTripsEverythingStoredForTheUser"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestAnExportLargerThanTheCapIsRefusedInWords"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestAnExportCapBelowOneAnswerIsStill413"
-        }
-      ]
+      "does_not": "Exports above 64 MiB are refused with 413. The console downloads exports up to 25 MiB; larger ones go through the API."
     },
     {
       "id": "sharing",
       "name": "Sharing between end users by grant",
       "status": "ready",
       "does": "An end user can grant another end user of the same account read or read_write access to their whole memory, optionally until a date; every call made under a grant is recorded for the owner (GET /v1/users/{user_id}/access). Revoking takes effect at once.",
-      "does_not": "Grants never cross accounts. never_true, delete, export and managing grants stay with the owner. Grants cover the whole memory, not topics. The AINS-As-User header names one end user: sent empty, blank or more than once, the call is refused with 400.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "grants: owner creates, lists, revokes; as_user_id works only with a live grant of the right scope; every call under a grant is recorded"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestGrantsNeverCrossAccounts"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestNoCallWithoutALiveGrantReturnsAnotherUsersDataProperty"
-        },
-        {
-          "repo": "console",
-          "title": "AINS-As-User sent empty, blank or more than once answers 400; one non-empty value still works"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestABadAsUserHeaderIsRefused"
-        }
-      ]
+      "does_not": "Grants never cross accounts. never_true, delete, export and managing grants stay with the owner. Grants cover the whole memory, not topics. The AINS-As-User header names one end user: sent empty, blank or more than once, the call is refused with 400."
     },
     {
       "id": "isolation",
       "name": "Accounts and end users kept apart",
       "status": "ready",
       "does": "Each account's data is separate from every other account's, enforced by the API. Each end user's memory is stored separately from other end users'.",
-      "does_not": "Between the end users of one account, the API trusts the user_id your server sends: any key of the account can act for any of its end users.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "isolation: another account and another end user see nothing"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestIsolationAcrossAccountsAndUsersProperty"
-        }
-      ]
+      "does_not": "Between the end users of one account, the API trusts the user_id your server sends: any key of the account can act for any of its end users."
     },
     {
       "id": "idempotency",
       "name": "Safe retries",
       "status": "ready",
       "does": "Send an Idempotency-Key and send the same one when you retry: a write is stored once and charged once. A key belongs to the API key that sent it: another of your API keys never replays its answer.",
-      "does_not": "A new key is a new request.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "lost response: the write succeeded but the answer never came; the retry with the same key gets the stored answer, stored and metered once"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestAnIdempotencyKeyIsChargedOnceAndStoredOnce"
-        },
-        {
-          "repo": "console",
-          "title": "an Idempotency-Key belongs to the API key that sent it: another key of the account never replays it"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestV3IdempotencyAcrossKeyIDs"
-        }
-      ]
+      "does_not": "A new key is a new request."
     },
     {
       "id": "pending",
       "name": "Writes with an unknown outcome (202)",
       "status": "ready",
       "does": "When the outcome of a write cannot be confirmed in time, the API answers 202 with a request id; GET /v1/requests/{request_id} then says stored, not_stored or review. A resend of a retain under review gets its 202 back while the key's 24 hours last, and 409 under_review with the first request's status_url after them; the SDKs raise UnderReviewError for that 409.",
-      "does_not": "A status read can answer 404 for a few minutes after the 202, until the outcome is recorded.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "202 pending: a write whose outcome is unknown answers its request id; GET /v1/requests/{id} says pending, then stored (charged once) or not_stored or review"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestAWriteWithAnUnknownOutcomeAnswers202AndItsStatusSettles"
-        },
-        {
-          "repo": "console",
-          "title": "a write under review: a resend in the key's window replays its 202, after the window 409 under_review; the owner lists it, then charges or voids it once"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestACallUnderAReviewedEventIDIsRefused"
-        },
-        {
-          "repo": "console",
-          "title": "a write under our review: a resend in the key's window gets its 202 back; after the window 409 under_review throws UnderReviewError naming the first request's status, never retried; new work takes a new key"
-        }
-      ]
+      "does_not": "A status read can answer 404 for a few minutes after the 202, until the outcome is recorded."
     },
     {
       "id": "test_keys",
       "name": "Test keys and a sandbox",
       "status": "ready",
-      "does": "Test keys (ainsb_test_…) never touch real data and are never charged: they read a canned demo person and write to their own small scratch area that is cleared after {gateway.sandbox.scratch_life_hours} hours. Every answer says live or sandbox in the AINS-Environment header.",
-      "does_not": "The sandbox is a stand-in: small, per key, and not the real memory's quality.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "keys: a test key reaches its own sandbox (canned demo data plus a scratch; never metered, never 402; live and test never meet); AINS-Environment says which"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestATestKeyNeverReachesTheBrainAndSaysSandbox"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestTheSandboxScratchIsCappedAndExpires"
-        }
-      ]
+      "does": "Test keys (ainsb_test_…) never touch real data and are never charged: they read a canned demo person and write to their own small scratch area that is cleared after 24 hours. Every answer says live or sandbox in the AINS-Environment header.",
+      "does_not": "The sandbox is a stand-in: small, per key, and not the real memory's quality."
     },
     {
       "id": "prepaid",
       "name": "Prepaid credit and auto top-up",
       "status": "ready",
       "does": "Add credit in the console; calls are charged from the balance. Auto top-up, if you turn it on and agree to the amounts, charges your saved card your chosen amount when the balance falls below your threshold.",
-      "does_not": "No invoices on credit terms, no monthly plans.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "402 when the balance is empty and auto top-up is not on; delete and export are never refused"
-        },
-        {
-          "repo": "gateway",
-          "name": "TestAnEmptyBalanceWithoutAutoTopUpIs402WithAPlainMessage"
-        },
-        {
-          "repo": "billing",
-          "name": "TestALeaseIsAtMostWhatIsFree"
-        },
-        {
-          "repo": "billing",
-          "name": "TestDeclinePausesTopUpUntilTheCustomerActs"
-        },
-        {
-          "repo": "billing",
-          "name": "TestAmountMustBeAtLeastTheThreshold"
-        }
-      ]
+      "does_not": "No invoices on credit terms, no monthly plans."
     },
     {
       "id": "sdks",
       "name": "TypeScript, Python, Go and Rust clients, and an MCP server",
       "status": "preview",
       "does": "Official clients for TypeScript, Python, Go and Rust, with retries that reuse the Idempotency-Key and typed errors; an MCP server for coding tools.",
-      "does_not": "Not yet a stable release: all are beta (TypeScript on npm and Python on PyPI as ains-brain; Go and Rust installed from the repository by tag); the clients may still change.",
-      "tests": [
-        {
-          "repo": "console",
-          "title": "contract: every SDK method sends a valid request, and together they cover every operation"
-        }
-      ]
+      "does_not": "Not yet a stable release: all are beta (TypeScript on npm and Python on PyPI as ains-brain; Go and Rust installed from the repository by tag); the clients may still change."
     },
     {
       "id": "end_user_tokens",
       "name": "Short-lived tokens for one end user",
       "status": "planned",
       "does": "A token scoped to one user_id, minted by your server, so a client can call for that one end user only.",
-      "does_not": "Not built.",
-      "tests": []
+      "does_not": "Not built."
     },
     {
       "id": "regions",
       "name": "Choice of region",
       "status": "planned",
       "does": "Choosing where your data is stored.",
-      "does_not": "One region for everyone at launch; it is not decided yet.",
-      "tests": []
+      "does_not": "One region for everyone at launch; it is not decided yet."
     },
     {
       "id": "own_cloud",
       "name": "Running in your own cloud project",
       "status": "planned",
       "does": "Running the memory in a customer's own cloud project and region.",
-      "does_not": "Not built.",
-      "tests": []
+      "does_not": "Not built."
     },
     {
       "id": "self_serve_account_close",
       "name": "Closing an account from the console",
       "status": "planned",
       "does": "Closing the account and deleting all of its end users from the console.",
-      "does_not": "Not built: today you delete each end user (API or console) and contact the AINS team to close the account.",
-      "tests": []
+      "does_not": "Not built: today you delete each end user (API or console) and contact the AINS team to close the account."
     }
   ]
 }
