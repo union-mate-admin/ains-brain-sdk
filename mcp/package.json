@@ -1,6 +1,6 @@
 {
   "name": "ains-brain-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.union-mate/ains-brain",
   "description": "Official MCP (Model Context Protocol) server for AINS Brain: dated long-term memory for AI agents.",
   "type": "module",

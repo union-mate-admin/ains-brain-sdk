@@ -36,6 +36,10 @@ gemini extensions install https://github.com/union-mate/ains-brain-sdk
 }
 ```
 
+A test key is a sandbox for trying the calls: it stores each sentence as given, so a newer fact doesn't replace an older one, `occurred_at` is ignored, and what you store is cleared after 24 hours. To see facts change over time on your own data, use a live key. New accounts get US$10 of live credit, with no card.
+
+The server runs on your computer through `npx` and sends the text, questions and user IDs you give its tools to `https://api-brain.ai-no-te.io`. See the [privacy policy](https://dev-brain.ai-no-te.io/docs/privacy).
+
 - **Official MCP Registry:** `io.github.union-mate/ains-brain` ([`mcp/server.json`](./mcp/server.json))
 - **npm:** [`ains-brain-mcp`](https://www.npmjs.com/package/ains-brain-mcp)
 - **Details & all 8 tools:** [`mcp/README.md`](./mcp/README.md)

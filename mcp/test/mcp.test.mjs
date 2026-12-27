@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createAinsBrainMcpServer } from "../dist/index.js";
@@ -98,6 +99,18 @@ test("all 8 MCP tools wire cleanly, retry 429 with same Idempotency-Key, and gua
   try {
     const listed = await client.listTools();
     assert.equal(listed.tools.length, 8);
+
+    // Directories and clients read these to tell reads from writes and to ask before a deletion.
+    const readOnly = ["brain_recall", "brain_list_facts", "brain_fact_history", "brain_export_user", "brain_status"];
+    for (const tool of listed.tools) {
+      assert.ok(tool.annotations?.title, `${tool.name} has a title`);
+      assert.equal(tool.annotations.readOnlyHint, readOnly.includes(tool.name), `${tool.name} readOnlyHint`);
+    }
+    const destructive = listed.tools.filter((t) => t.annotations.destructiveHint).map((t) => t.name).sort();
+    assert.deepEqual(destructive, ["brain_correct", "brain_delete_user"]);
+
+    const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+    assert.equal(client.getServerVersion().version, version);
 
     // 1. status (no auth)
     const statusRes = await client.callTool({ name: "brain_status", arguments: {} });
