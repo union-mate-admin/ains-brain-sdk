@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"spot check: not this one"}
-published: {}
+published: {"qiita":{"url":"https://qiita.com/union_mate/items/305694576bb553f2cf44","at":"2026-12-27"},"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n5me4qwves2n","at":"2026-12-27"}}
 ---
 
 ## 古くなった連絡先メモ
