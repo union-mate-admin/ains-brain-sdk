@@ -28,6 +28,8 @@ import { loadItems, itemFile, itemText, writeIfChanged, writeJSON, readJSON, upd
 import { parseArticle } from "../content-queue.mjs";
 
 const LANG_NAME = { ja: "Japanese", "zh-Hans": "Simplified Chinese", ko: "Korean", es: "Spanish", "pt-BR": "Brazilian Portuguese", de: "German", fr: "French" };
+/** English drafts in one run before the day is held back. */
+const DRAFTS = 2;
 const MAX_OUT = { source: 8192, translate: 8192, back: 6144, score: 1024, social: 2048 };
 /** Reasoning per task: hidden reasoning is billed as output and counts against the output cap, so a translation
  *  left at the default level ran out of room (trial day 2026-12-11). "low" is the lowest this writer accepts (it refused
@@ -77,6 +79,7 @@ function sdkSummary(bundle) {
   const out = (n) => `${n}: ${[...(bundle.schemaProps[n] ?? [])].join(", ")}`;
   return [
     'Package: ains-brain (npm). Import: import { AinsBrain, isPending } from "ains-brain";',
+    "retain and correct may answer pending (202) instead of a result: read a field of their result only after if (isPending(x)) { ... } else { ... }.",
     "Client: const brain = new AinsBrain({ apiKey: process.env.AINS_BRAIN_API_KEY! });",
     `Client options: ${[...bundle.sdk.clientOptions].join(", ")}. Per-call options (last argument): ${[...bundle.sdk.requestOptions].join(", ")}.`,
     `Other exports: ${[...bundle.sdk.exports].filter((e) => /Error$|^isPending$|^DEFAULT_/.test(e)).join(", ")}.`,
@@ -84,16 +87,16 @@ function sdkSummary(bundle) {
     "Answer shapes:", out("RetainResponse"), out("RecallResponse"), out("RecalledFact"), out("CorrectionResponse"), out("HistoryResponse"), out("Change"), out("FactsResponse"), out("Fact"), out("DeleteResponse"), out("GrantInfo"), out("PendingResponse"), out("RequestStatusResponse"),
   ].join("\n");
 }
-const RULES = (slug) => `Rules (a program checks every one; an article that breaks one is not published):
-1. State only facts found in FACTS or SDK. Every number, price, date, endpoint and field name you write must appear there exactly as given. Do not compute or round new numbers. Do not invent customers, results or quotes.
-2. Tutorial form, 600 to 900 words of prose (code not counted): a short story from the use case, why an agent gets it wrong, the API idea, one TypeScript code sample, how to use it in an agent, and a closing "## Try it" section that ends with the link ${SITE}/?ref=blog-${slug}
+const RULES = (slug, useCase) => `Rules (a program checks every one; an article that breaks one is not published):
+1. State only facts found in FACTS or SDK. Every number, price, date, endpoint and field name you write must appear there exactly as given. Do not compute or round new numbers. Do not invent customers, results or quotes. Never give test results or counts; when FACTS names a known gap in something you describe, say it once in plain words, without figures.
+2. Tutorial form, 600 to 900 words of prose (code not counted; aim for 750): a short story from the use case, why an agent gets it wrong, the API idea, one TypeScript code sample, how to use it in an agent, and a closing "## Try it" section that ends with the link ${SITE}/?ref=blog-${slug}
 3. Use "## " headings. One \`\`\`ts code block (a second one is allowed). The code uses only the package "ains-brain" and only the calls under SDK, with arguments exactly as their signatures show (an object for retain, recall and correct; an id string first for the user methods). Only fields listed for each request type. Put any comment on its own line starting with //. Keep strings in the code in English.
 4. Never use these words in any form: ${BANNED_EXAMPLES}. Name no company, product, engine or test other than AINS Brain and its SDK.
 5. Do not mention human languages, translation or locales at all.
-6. Links: only ${SITE}/... and nothing else.
+6. Links: only ${SITE}/... and nothing else. Besides the closing link, link once, where it helps the reader, to ${SITE}/docs/use-cases/${useCase} (this use case) and to no other page.
 7. Where FACTS says a feature is "preview", say it is in preview. The service is in public beta.
 8. Write for a busy developer. Tell one story from start to end; do not drift into a second problem. In the prose, write dates the way people talk ("in January", "eight months later"), never timestamps; exact timestamps belong only in the code. Say each fact once.
-9. Show the payoff: right after the code, show what the key calls return (a short \`\`\`json block or a sentence naming the answer, using only fields from the answer shapes under SDK), so the reader sees the result, not only the call. In the code, use what each call returns instead of discarding it.`;
+9. Show the payoff: right after the code, say in a sentence what the key calls return (only fields from the answer shapes under SDK; no \`\`\`json block, only \`\`\`ts blocks are allowed), so the reader sees the result, not only the call. In the code, use what each call returns instead of discarding it.`;
 
 function trackerApiSummary(bundle) {
   const apiBase = bundle.product?.apiBase ?? "https://projects.ai-no-te.io";
@@ -144,7 +147,7 @@ export function requestFor(task, input) {
       if (task === "repair_source") user += `\n\nYOUR DRAFT:\n${JSON.stringify(input.draft)}\n\nThe checks found these problems; fix every one and keep the rest:\n- ${input.problems.join("\n- ")}`;
       return { system, user, maxOutputTokens: MAX_OUT.source, json: true, thinkingLevel: THINK.source };
     }
-    const system = `You write one developer tutorial for the AINS Brain blog. AINS Brain is a memory API for AI agents: it stores dated facts about each end user of an app.\n${RULES(input.topic.id)}\nAnswer with JSON only: {"title": string (under 80 characters), "description": string (one sentence, under 155 characters), "slug": string (lowercase words joined by hyphens, under 50 characters), "body_markdown": string}.`;
+    const system = `You write one developer tutorial for the AINS Brain blog. AINS Brain is a memory API for AI agents: it stores dated facts about each end user of an app.\n${RULES(input.topic.id, input.topic.use_case)}\nAnswer with JSON only: {"title": string (under 80 characters), "description": string (one sentence, under 155 characters), "slug": string (lowercase words joined by hyphens, under 50 characters), "body_markdown": string}.`;
     let user = `DATE: ${input.date}\nTOPIC: ${JSON.stringify({ use_case: input.topic.label, angle: input.topic.angle, calls: input.topic.calls })}\nFACTS: ${JSON.stringify(facts)}\nSDK:\n${sdkSummary(input.bundle)}`;
     if (task === "repair_source") user += `\n\nYOUR DRAFT:\n${JSON.stringify(input.draft)}\n\nThe checks found these problems; fix every one and keep the rest:\n- ${input.problems.join("\n- ")}`;
     return { system, user, maxOutputTokens: MAX_OUT.source, json: true, thinkingLevel: THINK.source };
@@ -232,35 +235,54 @@ export async function writeDay({ contentDir, date, writer, bundle, topics, meter
   const skip = (what, e) => { result.skipped.push({ what, reason: e.message }); log(`${date} ${what}: not written (${e.message})`); };
   const productMeta = prod.id !== "brain" ? { product: prod.id } : {};
 
-  // 1. the English source
+  // 1. the English source. A held one (a rerun of a day whose article failed its checks) is written again, same topic.
   let en = day().find((i) => i.lang === "en");
-  if (!en) {
+  const enProblems = (it) => checkItem(it, { bundle, languageState: { languages: { en: { state: "passed" } } }, titles: titlesBefore(all, it) }).reasons;
+  const held = en && enProblems(en).length && !Object.keys(en.meta.published ?? {}).length && day().every((i) => i === en) ? en : null;
+  if (!en || held) {
     try {
-      const topic = pickTopic(topics, productUsed(), date);
-      let draft = parseJSON(await ask("source", { topic, bundle, date, product: prod }), "article");
-      const taken = new Set(all.map((i) => i.meta.slug));
-      let slug = sanitizeSlug(draft.slug) || sanitizeSlug(topic.id);
-      if (taken.has(slug)) slug = `${slug.slice(0, 42).replace(/-+$/, "")}-${date.replace(/-/g, "")}`;
-      const build = (d) => ({ date, lang: "en", file: itemFile(dailyDir, date, "en"), body: String(d.body_markdown ?? ""),
-        meta: { title: one(d.title), description: one(d.description), slug, lang: "en", date, topic: topic.id, ...productMeta, index: false, publish: false, checks: {}, back_translation: { checked: false, required: false, reason: "source article" }, published: {} } });
-      let it = build(draft);
-      const enCtx = { bundle, languageState: { languages: { en: { state: "passed" } } } };
-      const c = checkItem(it, enCtx);
-      let reasons = c.reasons, cur = draft;
-      for (let round = 1; reasons.length && round <= 2; round++) {
-        log(`${date} en: draft failed ${reasons.length} checks; repair ${round} of 2`);
+      const topic = (held && topics.find((t) => t.id === held.meta.topic)) || pickTopic(topics, productUsed(), date);
+      const taken = new Set(all.filter((i) => i !== held).map((i) => i.meta.slug));
+      const build = (d) => {
+        let slug = sanitizeSlug(d.slug) || sanitizeSlug(topic.id);
+        if (taken.has(slug)) slug = `${slug.slice(0, 42).replace(/-+$/, "")}-${date.replace(/-/g, "")}`;
+        return { date, lang: "en", file: itemFile(dailyDir, date, "en"), body: String(d.body_markdown ?? ""),
+          meta: { title: one(d.title), description: one(d.description), slug, lang: "en", date, topic: topic.id, ...productMeta, index: false, publish: false, checks: {}, back_translation: { checked: false, required: false, reason: "source article" }, published: {} } };
+      };
+      // two drafts at most, each with two repairs; the one with the fewest problems is kept
+      let it = null, reasons = null;
+      for (let n = 1; n <= DRAFTS && (!reasons || reasons.length); n++) {
         try {
-          const d2 = parseJSON(await ask("repair_source", { topic, bundle, date, product: prod, draft: cur, problems: repairProblems(reasons) }), "article");
-          const fixed = build(d2), r2 = checkItem(fixed, enCtx).reasons;
-          if (r2.length < reasons.length || (r2.length === reasons.length && r2.join() !== reasons.join())) { it = fixed; cur = d2; reasons = r2; }
-        } catch (e) { if (e instanceof CostCapError) throw e; log(`${date} en: repair failed (${e.message})`); }
+          let cur = parseJSON(await ask("source", { topic, bundle, date, product: prod }), "article");
+          let mine = build(cur), left = enProblems(mine);
+          for (let round = 1; left.length && round <= 2; round++) {
+            log(`${date} en: draft ${n} failed ${left.length} checks (${left.join("; ")}); repair ${round} of 2`);
+            try {
+              const d2 = parseJSON(await ask("repair_source", { topic, bundle, date, product: prod, draft: cur, problems: repairProblems(left) }), "article");
+              const fixed = build(d2), r2 = enProblems(fixed);
+              if (r2.length < left.length || (r2.length === left.length && r2.join() !== left.join())) { mine = fixed; cur = d2; left = r2; }
+            } catch (e) { if (e instanceof CostCapError) throw e; log(`${date} en: repair failed (${e.message})`); }
+          }
+          if (!reasons || left.length < reasons.length) { it = mine; reasons = left; }
+        } catch (e) {
+          if (!it) throw e; // nothing to keep
+          log(`${date} en: draft ${n} not used (${e.message})`);
+          break;
+        }
       }
       writeIfChanged(it.file, itemText(it.meta, it.body));
+      if (held) all.splice(all.indexOf(held), 1);
       all.push(it); en = it; result.written.push("en");
     } catch (e) {
       skip("en", e);
       return result; // no source, nothing else can be written
     }
+  }
+  if (enProblems(en).length && day().every((i) => i === en)) {
+    // its faults would be in every translation too: spend nothing more on it
+    log(`${date} en: held back, so it is not translated. Run this day again to try a new article.`);
+    recheck({ contentDir, date, bundle, state, all, langs, productId: prod.id, log });
+    return result;
   }
 
   // 2. translations

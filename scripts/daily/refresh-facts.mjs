@@ -25,8 +25,29 @@ export const COPIED = {
   "prices.json": "config/prices.json",
 };
 
-/** This repository is public: of the price table only the prices are copied (its note is internal). */
-const KEEP_ONLY = { "prices.json": (j) => ({ version: j.version, ops: j.ops }) };
+/** This repository is public and the writer reads these files: of the price table only the prices are copied (its note is
+ *  internal), and the features go without their test records (scores, internal paths). */
+const KEEP_ONLY = {
+  "prices.json": (j) => ({ version: j.version, ops: Object.fromEntries(Object.entries(j.ops).filter(([, o]) => (o.product ?? "brain") === "brain")
+    .map(([k, o]) => [k, Object.fromEntries(Object.entries(o).filter(([f]) => f.startsWith("usd_")))])) }),
+  "features.json": (j, consoleDir) => fillLimits({ launch: j.launch, features: j.features.map(({ tests, ...f }) => f) }, consoleDir),
+};
+/** The site's texts name configured numbers as {gateway.path} or {console.export_max|mib} and fill them when it is built
+ *  (console: site/scripts/truth.mjs); the writer needs them filled too. */
+export function fillLimits(json, consoleDir) {
+  const read = (rel) => readFileSync(join(consoleDir, rel), "utf8");
+  const roots = {
+    gateway: () => JSON.parse(read("site/truth/gateway_limits.json")),
+    billing: () => JSON.parse(read("site/truth/billing_limits.json")),
+    console: () => ({ export_max: Number(/EXPORT_MAX = (\d+) \* 1024 \* 1024/.exec(read("portal/functions/src/gateway_admin.ts"))?.[1]) * 1048576 || undefined }),
+  };
+  return JSON.parse(JSON.stringify(json).replace(/\{(gateway|billing|console)\.([\w.]+)(\|mib)?\}/g, (_m, root, path, mib) => {
+    const v = path.split(".").reduce((o, k) => o?.[k], roots[root]());
+    if (v === undefined) throw new Error(`features.json: the console has no ${root}.${path}`);
+    return mib ? `${Number(v) / 1048576} MiB` : String(v);
+  }));
+}
+const LEFT_OUT = { "prices.json": "prices only; internal notes left out", "features.json": "test records left out" };
 
 const units = (bytes) => Math.max(1, Math.ceil(bytes / 4));
 const usd = (n) => Number(n.toFixed(6));
@@ -62,7 +83,7 @@ export function refresh(consoleDir, out = join(REPO, "content", "facts")) {
   for (const [name, rel] of Object.entries(COPIED)) {
     const text = readFileSync(join(consoleDir, rel), "utf8");
     const keep = KEEP_ONLY[name];
-    put(name, keep ? `${JSON.stringify(keep(JSON.parse(text)), null, 2)}\n` : (JSON.parse(text), text), `console:${rel}${keep ? " (prices only; internal notes left out)" : ""}`);
+    put(name, keep ? `${JSON.stringify(keep(JSON.parse(text), consoleDir), null, 2)}\n` : (JSON.parse(text), text), `console:${rel}${keep ? ` (${LEFT_OUT[name]})` : ""}`);
   }
   const own = join(REPO, "openapi", "v1.json");
   if (existsSync(own)) put("openapi.v1.json", readFileSync(own, "utf8"), "this repository: openapi/v1.json");

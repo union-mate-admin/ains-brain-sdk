@@ -2,8 +2,8 @@
   "about": "Where each file in content/facts came from, and its sha256. Refresh: node scripts/daily/refresh-facts.mjs <console-dir>.",
   "files": {
     "features.json": {
-      "from": "console:site/truth/features.json",
-      "sha256": "63bf58154bdf7adca75c190230621460d927bbae596ea897952afbe43830daf1"
+      "from": "console:site/truth/features.json (test records left out)",
+      "sha256": "be62acb05e96a48b95c260164387872510754179069c16cf217f08c6cbfb2d7b"
     },
     "use_cases.json": {
       "from": "console:site/truth/use_cases.json",
@@ -23,7 +23,7 @@
     },
     "prices.json": {
       "from": "console:config/prices.json (prices only; internal notes left out)",
-      "sha256": "fb54d058b5fe43c3bb4f44bea5f05d06f4d4994ee859a58da5949780f3b195e9"
+      "sha256": "5e8268dd1e9837952390e26f0f377e6e7398b01aad0f071dc650390d0858aab1"
     },
     "openapi.v1.json": {
       "from": "this repository: openapi/v1.json",

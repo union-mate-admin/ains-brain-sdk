@@ -656,6 +656,31 @@ test("cost cap: an unknown writer id needs explicit prices; bad prices are refus
   assert.ok(!readFileSync(join(dir, "daily", START, "cost.json"), "utf8").includes("a-pricier-writer-9"), "the version is not written down");
 });
 
+test("code: a sample reads a write's result only after isPending (articles of 2026-12-14 and 2026-12-25)", async () => {
+  const { en, state } = await goodDay();
+  const code = (lines) => checkItem({ ...en, body: en.body.replace(/```ts\n[\s\S]*?```/, () => "```ts\n" + lines.join("\n") + "\n```") }, ctx(state)).results.code;
+  const head = ['import { AinsBrain, isPending } from "ains-brain";', "const brain = new AinsBrain({ apiKey: process.env.AINS_BRAIN_API_KEY! });"];
+  const write = 'const r = await brain.retain({ user_id: "user_1", text: "Hello." });';
+  assert.equal(code([...head, write, "console.log(r.units);"]), "fail");
+  assert.equal(code([...head, write.replace("const r", "const { units }"), "console.log(units);"]), "fail");
+  assert.equal(code([...head, write, "if (isPending(r)) console.log(r.request_id);", "else console.log(r.units);"]), "pass");
+  assert.equal(code([...head, write, "console.log(r);"]), "pass", "printing the whole answer reads no field");
+});
+
+test("facts: an example id the article's own code gives to an id is not a field name (held back 2026-12-25)", async () => {
+  const { en, state } = await goodDay();
+  const facts = (body) => checkItem({ ...en, body }, ctx(state)).results.facts;
+  const code = (line) => en.body.replace(/```ts\n/, `\`\`\`ts\n${line}\n`);
+  assert.notEqual(code("x"), en.body, "the sample article has a ts block");
+  assert.equal(facts(code('const userId = "user_1";')), "pass");
+  assert.equal(facts(code('const userId = "user_1";').replace(/\n## /, "\nThe id `user_1` is yours.\n\n## ")), "pass");
+  assert.equal(facts(code('const who = "made_up";')), "fail", "a name without a number is still checked");
+  assert.equal(facts(code('const key = "units_2";')), "fail", "a string that is not given to an id is still checked");
+  assert.equal(facts(code('const x = { "units_2": 1 };')), "fail", "a quoted key is still checked");
+  assert.equal(facts(code('const x = data["units_2"];')), "fail", "a looked-up field is still checked");
+  assert.equal(facts(en.body.replace(/\n## /, "\nRead units_2 next.\n\n## ")), "fail", "prose alone is still checked");
+});
+
 test("facts: a variable the article's own code declares may be named in prose; its members and other names are still checked", async () => {
   const { en, state } = await goodDay();
   const name = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/.exec(en.body)?.[1];
@@ -663,4 +688,78 @@ test("facts: a variable the article's own code declares may be named in prose; i
   assert.equal(checkItem(withProse(en, `Here \`${name}\` holds the answer.`), ctx(state)).results.facts, "pass");
   assert.equal(checkItem(withProse(en, `Read \`${name}.madeUpThing\` next.`), ctx(state)).results.facts, "fail");
   assert.equal(checkItem(withProse(en, "Then `neverDeclaredHere` is printed."), ctx(state)).results.facts, "fail");
+});
+
+test("facts: an example id may be words only when the code gives it to an id (held back 2026-12-22)", async () => {
+  const { en, state } = await goodDay();
+  const facts = (line) => checkItem({ ...en, body: en.body.replace(/```ts\n/, `\`\`\`ts\n${line}\n`) }, ctx(state)).results.facts;
+  assert.equal(facts('const x = { to_user_id: "delegate_user" };'), "pass");
+  assert.equal(facts('const x = { asUserId: "delegate_user" };'), "pass");
+  assert.equal(facts('const x = { delegate_user: "a" };'), "fail", "a key is still checked");
+  assert.equal(facts('const who = "delegate_user";'), "fail", "a string that is not given to an id is still checked");
+});
+
+test("code: a call may take a constant object the sample declares; its fields are still checked (held back 2026-12-26)", async () => {
+  const { en, state } = await goodDay();
+  const code = (lines) => checkItem({ ...en, body: en.body.replace(/```ts\n[\s\S]*?```/, () => "```ts\n" + lines.join("\n") + "\n```") }, ctx(state)).results.code;
+  const head = ['import { AinsBrain } from "ains-brain";', "const brain = new AinsBrain({ apiKey: process.env.AINS_BRAIN_API_KEY! });"];
+  const call = "console.log(await brain.retain(payload));";
+  assert.equal(code([...head, 'const payload = { user_id: "user-42", text: "Hello {there}." };', call]), "pass");
+  assert.equal(code([...head, 'const payload = { user_id: "user-42", body: "Hello." };', call]), "fail", "a field the call does not take");
+  assert.equal(code([...head, call]), "fail", "never declared");
+  assert.equal(code([...head, 'const payload = "Hello.";', call]), "fail", "not an object");
+  assert.equal(code([...head, 'let payload = { user_id: "user-42", text: "Hello." };', call]), "fail", "it could change");
+  assert.equal(code([...head, 'const payload = { user_id: "user-42", text: "Hello." };', 'payload.body = "x";', call]), "fail", "changed after");
+  assert.equal(code([...head, 'const payload = { user_id: "user-42", text: "Hello." };', 'const payload = { body: "x" };', call]), "fail", "declared twice");
+});
+
+/** A fake writer whose first `bad` English answers fail the length check. */
+function badSource(bad) {
+  const w = fakeWriter(), good = w.generate.bind(w);
+  let n = 0;
+  w.generate = async (req) => {
+    const r = await good(req);
+    if (!/source$/.test(req.task) || ++n > bad) return r;
+    return { ...r, text: JSON.stringify({ ...JSON.parse(r.text), body_markdown: "## Too short\n\nNothing here." }) };
+  };
+  return w;
+}
+
+test("a day whose English article fails is not translated or posted, and a rerun writes the same topic again", async () => {
+  const dir = contentDir(allPassed());
+  const run = (writer) => writeDay({ contentDir: dir, date: START, writer, bundle, topics, meter: meter(), log: () => {} });
+  const w = badSource(Infinity);
+  await run(w);
+  assert.deepEqual(w.calls, ["source", "repair_source", "repair_source", "source", "repair_source", "repair_source"]);
+  const first = item(dir, START, "en");
+  assert.equal(first.meta.publish, false);
+  assert.ok(first.meta.checks.reasons.length, "the record says why");
+  assert.deepEqual(readdirSync(join(dir, "daily", START)).sort(), ["cost.json", "en.md"]);
+  await run(fakeWriter());
+  assert.equal(item(dir, START, "en").meta.publish, true);
+  assert.equal(item(dir, START, "en").meta.topic, first.meta.topic);
+  assert.equal(item(dir, START, "ja").meta.publish, true);
+});
+
+test("a second draft is written when the first cannot be repaired", async () => {
+  const dir = contentDir(allPassed());
+  const w = badSource(3);
+  await writeDay({ contentDir: dir, date: START, writer: w, bundle, topics, meter: meter(), log: () => {} });
+  assert.deepEqual(w.calls.slice(0, 5), ["source", "repair_source", "repair_source", "source", "translate"]);
+  assert.equal(item(dir, START, "en").meta.publish, true);
+});
+
+test("facts copied for the writer hold no test records", () => {
+  const text = readFileSync(join(REPO, "content", "facts", "features.json"), "utf8");
+  assert.ok(JSON.parse(text).features.length > 5);
+  assert.doesNotMatch(text, /"tests"|"passed"|research\/|RESULTS\.md/);
+  assert.doesNotMatch(text, /\{(gateway|billing|console)\./, "configured numbers are filled in");
+});
+
+test("the writer is given its use case's own docs page to link, and is not asked for a json block", () => {
+  const pages = new Set(bundle.raw.pages.pages.map((p) => p.slug));
+  for (const t of topics) assert.ok(pages.has(t.use_case), `${t.id}: no page for ${t.use_case}`);
+  const { system } = requestFor("source", { topic: topics[0], bundle, date: START });
+  assert.ok(system.includes(`/docs/use-cases/${topics[0].use_case} `));
+  assert.match(system, /no ```json block/);
 });

@@ -77,8 +77,13 @@ export function factProblems(text, bundle) {
     const path = (m[2] ?? m[3]).split("?")[0].replace(/[.:]+$/, "");
     if (!bundle.endpointOk(method, path)) out.push(`endpoint not in the API spec: ${method ? `${method} ` : ""}${path}`);
   }
+  // an example id ("user_1", "delegate_user") that the article's own code gives to an id: userId = "user_1", user_id: "user_1"
+  const ids = new Set();
+  for (const b of codeBlocks(t)) {
+    for (const d of String(b.code ?? "").matchAll(/(?:\w_id|\wId)["']?\s*[:=]\s*(["'])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\1/g)) ids.add(d[2]);
+  }
   for (const m of t.matchAll(/(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![\w-])/g)) {
-    if (PLACEHOLDER_ID.test(m[1])) continue;
+    if (PLACEHOLDER_ID.test(m[1]) || ids.has(m[1])) continue;
     if (!bundle.fields.has(m[1])) out.push(`field name not in the API spec or SDK: ${m[1]}`);
   }
   // a variable the article's own code sample declares may be named in prose (its members are still checked)
@@ -89,7 +94,7 @@ export function factProblems(text, bundle) {
   }
   for (const m of proseOf(t).matchAll(/`([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)(?:\(\))?`/g)) {
     for (const [i, part] of m[1].split(".").entries()) {
-      if (i === 0 && own.has(part)) continue;
+      if (i === 0 && (own.has(part) || ids.has(part))) continue;
       if (/^[A-Z0-9_]+$/.test(part) || PLACEHOLDER_ID.test(part)) continue; // environment variable names or documented placeholder tokens
       if (!bundle.fields.has(part) && !bundle.sdk.exports.has(part)) out.push(`name not in the API spec or SDK: ${part}`);
     }
@@ -119,6 +124,24 @@ function firstArg(code, i) {
     else if (c === "," && depth === 0) return code.slice(i + 1, j).trim();
   }
   return code.slice(i + 1).trim();
+}
+/** The object literal a sample gives a constant (`const payload = { ... }`), when nothing in the sample changes it later;
+ *  otherwise the name itself. */
+function constObject(code, name) {
+  if (!/^[A-Za-z_$][\w$]*$/.test(name)) return name;
+  const id = name.replace(/\$/g, "\\$");
+  const found = [...code.matchAll(new RegExp(`(?<![\\w$.])const\\s+${id}\\s*(?::\\s*\\w+\\s*)?=\\s*(?=\\{)`, "g"))];
+  if (found.length !== 1 || new RegExp(`(?<![\\w$.])${id}\\s*(?:\\.\\s*[\\w$]+|\\[[^\\]]*\\])\\s*=(?!=)`).test(code)) return name;
+  const start = found[0].index + found[0][0].length;
+  let depth = 0, quote = null;
+  for (let j = start; j < code.length; j++) {
+    const c = code[j];
+    if (quote) { if (c === "\\") j++; else if (c === quote) quote = null; continue; }
+    if (c === '"' || c === "'" || c === "`") quote = c;
+    else if ("({[".includes(c)) depth++;
+    else if (")}]".includes(c) && --depth === 0) return code.slice(start, j + 1);
+  }
+  return name;
 }
 /** Top-level keys of an object literal `{ a, b: 1, ...c }`. */
 function objectKeys(lit) {
@@ -347,13 +370,21 @@ export function codeProblems(body, bundle, { requireSample = false } = {}) {
       if (receivers.has(recv) && !info) { out.push(`not an SDK call: ${recv}.${name}()`); continue; }
       if (!info) { if (!BUILTIN_CALLS.has(name)) out.push(`call not in the SDK or the language's built-ins: .${name}()`); continue; }
       samples++;
-      const arg = firstArg(code, m.index + m[0].length - 1);
+      let arg = firstArg(code, m.index + m[0].length - 1);
+      if (info.kind === "object") arg = constObject(code, arg);
       const isObj = arg.startsWith("{");
       if (info.kind === "object") {
         if (!isObj) out.push(`${name}() takes an object (${info.schema})`);
         else for (const k of objectKeys(arg)) if (k !== "..." && !bundle.schemaProps[info.schema]?.has(k)) out.push(`${name}(): field not in ${info.schema}: ${k}`);
       } else if (info.kind === "string" && (isObj || !arg)) out.push(`${name}() takes an id string first, as in the SDK: ${name}(${info.params.split(",")[0]})`);
       else if (info.kind === "options" && isObj) for (const k of objectKeys(arg)) if (!sdk.requestOptions.has(k)) out.push(`${name}(): option not in the SDK: ${k}`);
+    }
+    // a write may answer "pending" (202), which has none of the result's fields: the sample must ask before it reads them
+    if (!/\bisPending\s*\(/.test(code)) {
+      for (const m of code.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*|\{[^}]*\})\s*=\s*await\s+[A-Za-z_$][\w$]*\.(retain|correct)\s*\(/g)) {
+        if (m[1].startsWith("{") || new RegExp(`(?<![\\w$.])${m[1].replace(/\$/g, "\\$")}\\s*\\??\\.\\s*[A-Za-z_$]`).test(code))
+          out.push(`${m[2]}() may answer pending: check isPending(...) before reading a field of its result, or do not read it`);
+      }
     }
     for (const m of code.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) {
       const n = m[1];
