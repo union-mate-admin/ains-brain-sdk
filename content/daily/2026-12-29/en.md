@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n5rf52c5cq2b","at":"2026-12-29"},"mastodon":{"url":"https://mastodon.social/@union_mate_jp/117866738427445229","at":"2026-12-29"}}
 ---
 
 In an open-world role-playing adventure, an in-game companion should recognize how a player character grows over time. Imagine an adventurer who begins their journey as a ranger in March. They explore the frontier, track wilderness beasts, and build an entire reputation around marksmanship. Seven months pass, and in October, the player switches their character class to mage. When the player visits the local tavern to speak with an allied quest giver, an awkward disconnect happens: the companion still greets them as a ranger, offering bowstrings and wilderness tracking tips instead of acknowledging their arcane robes.

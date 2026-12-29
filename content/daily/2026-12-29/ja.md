@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"spot check: not this one"}
-published: {}
+published: {"qiita":{"url":"https://qiita.com/union_mate/items/1d179dc691bb53bfc9df","at":"2026-12-29"},"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n5rf52y5du2n","at":"2026-12-29"}}
 ---
 
 オープンワールドのロールプレイング冒険において、ゲーム内の仲間はプレイヤーキャラクターが時間をかけてどのように成長するかを認識するべきです。3月にレンジャーとして旅を始める冒険者を想像してください。彼らはフロンティアを探索し、野生の獣を追跡し、射撃の腕前を中心に確固たる評判を築きます。7か月が経過し、10月にプレイヤーはキャラクターのクラスをメイジに変更します。プレイヤーが地元の酒場を訪れて味方のクエストギバーと話すとき、気まずい食い違いが発生します。仲間は依然として彼らをレンジャーとして迎え、秘術のローブを認める代わりに弓の弦や野生動物追跡のヒントを提供してしまうのです。
