@@ -30,8 +30,18 @@ export const COPIED = {
 const KEEP_ONLY = {
   "prices.json": (j) => ({ version: j.version, ops: Object.fromEntries(Object.entries(j.ops).filter(([, o]) => (o.product ?? "brain") === "brain")
     .map(([k, o]) => [k, Object.fromEntries(Object.entries(o).filter(([f]) => f.startsWith("usd_")))])) }),
-  "features.json": (j, consoleDir) => fillLimits({ launch: j.launch, features: j.features.map(({ tests, ...f }) => f) }, consoleDir),
+  "features.json": (j, consoleDir) => fillLimits({ launch: j.launch, features: j.features.map(({ tests, ...f }) => ({ ...f, does_not: withoutTestFigures(f.does_not) })) }, consoleDir),
 };
+/** A known gap in plain words: the test counts the site gives with it are left out, because the writer would quote them bare
+ *  (it did on 2026-12-29). A new wording that still speaks of test runs stops the refresh. */
+export function withoutTestFigures(text) {
+  if (!text) return text;
+  const out = text.replace(/ \([^()]*\btest runs?\b[^()]*\)/g, "")
+    .replace(/\bone of [\w-]+ (\w+)s in [\w-]+ (?:live )?test runs was\b/g, (_m, thing) => `a ${thing} was`);
+  if (/\btest runs?\b/i.test(out)) throw new Error(`features.json: test figures left in "${out}"`);
+  return out;
+}
+
 /** The site's texts name configured numbers as {gateway.path} or {console.export_max|mib} and fill them when it is built
  *  (console: site/scripts/truth.mjs); the writer needs them filled too. */
 export function fillLimits(json, consoleDir) {

@@ -111,8 +111,18 @@ export function bannedIn(text, { lang, product, checkAIWord = true } = {}) {
   }
   return [...new Set(out)];
 }
-export const languageClaimsIn = (text) => [...new Set(hits(LANGUAGE_CLAIMS, forCheck(text)))];
+/** In French and Spanish "locale" and "locales" are everyday words ("la taverne locale", "tiendas locales"), not a claim. */
+const LOCAL_WORD = { fr: /^locales?$/i, es: /^locales$/i };
+export const languageClaimsIn = (text, lang) => [...new Set(hits(LANGUAGE_CLAIMS, forCheck(text)))].filter((h) => !LOCAL_WORD[lang]?.test(h));
+/** Results of our own tests ("one of 40", "39 out of 40", "four live test runs"): they need their setup beside them, which an
+ *  article does not give, so none goes in one. Checked in English; a translation says what the source says. */
+const COUNT = "(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)";
+const TEST_FIGURES = [new RegExp(`\\b${COUNT} (?:out )?of (?:the |our )?\\d{2,3}\\b(?![:.,]?\\d)`, "gi"), /\btest runs?\b/gi];
+export const testFiguresIn = (text) => [...new Set(TEST_FIGURES.flatMap((re) => forCheck(text).match(re) ?? []))];
 export const spelledNumbersIn = (text, lang) => [...new Set(hits(SPELLED[lang] ?? [], forCheck(text)))];
+/** Health examples: the Terms allow no health data without a written agreement, and the site dropped its clinic example on
+ *  2026-12-28. Checked in English; a translation says what the source says. */
+export const healthWordsIn = (text) => [...new Set(forCheck(text).match(/\b(?:clinics?|clinical|patients?|medical|medicines?|doctors?|dentists?|hospitals?|diagnos[ei]s)\b/gi) ?? [])];
 /** The banned words, for the writer's instructions (it is told to avoid them; the checks decide). */
 export const BANNED_EXAMPLES = "model, prompt, モデル, プロンプト, 模型, 提示词, 提示, 모델, 프롬프트, modelo, Modell, Prompt, modèle, invite, benchmark, engine, LLM, any company or product name other than AINS Brain, and superlatives (best, fastest, leading, perfect, 最高, 最好, 최고, el mejor, der beste, le meilleur...)";
 export const PROJECT_MATE_BANNED_EXAMPLES = "AI, A.I., 人工知能, 生成AI, AIエージェント, model, prompt, モデル, プロンプト, benchmark, engine, LLM, score, layer, graph, embedding, vector, 埋め込み (use 組み込み or アプリ内ボード instead), グラフ (use 依存関係マップ instead), レイヤー, スコア, ベクトル, Gitea, Forgejo, SQLite, Litestream, any company, vendor or product name other than Project Mate, and superlatives (best, fastest, leading, perfect, 最高, 最速, 完璧...)";

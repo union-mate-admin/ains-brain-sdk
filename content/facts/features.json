@@ -9,7 +9,7 @@
       "name": "Store what an end user said",
       "status": "preview",
       "does": "POST /v1/memories stores text for one end user as facts, each with the sentence it came from and when it was said. A newer fact about the same thing replaces the older one, and the older one stays in history.",
-      "does_not": "It does not store files, images or audio. It does not decide on its own that a stored fact was never true. Known gap: now and then a change leaves the old value listed beside the new one (two of ninety-six questions in four live test runs where each fact changed once; eleven of ninety-six changes in a later test, on our test service, where one fact changed many times)."
+      "does_not": "It does not store files, images or audio. It does not decide on its own that a stored fact was never true. Known gap: now and then a change leaves the old value listed beside the new one."
     },
     {
       "id": "recall",
@@ -30,7 +30,7 @@
       "name": "Update or never true",
       "status": "preview",
       "does": "POST /v1/corrections marks a fact either update (it was true and no longer is; kept in history) or never_true (it was never right; hidden from every view, past ones included). never_true is for the end user's own correction, and only the memory's owner may send it.",
-      "does_not": "It does not edit a fact's text; store the new value with retain. Known gap: one of forty corrections in four live test runs was lost while we were releasing a new version."
+      "does_not": "It does not edit a fact's text; store the new value with retain. Known gap: a correction was lost while we were releasing a new version."
     },
     {
       "id": "history",

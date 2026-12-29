@@ -3,19 +3,19 @@
   "files": {
     "features.json": {
       "from": "console:site/truth/features.json (test records left out)",
-      "sha256": "be62acb05e96a48b95c260164387872510754179069c16cf217f08c6cbfb2d7b"
+      "sha256": "62bf50504e8d95ac9f956a6f040d3f56806fd57f82982e6f08fd83cbb2d88624"
     },
     "use_cases.json": {
       "from": "console:site/truth/use_cases.json",
-      "sha256": "eac35fb2722c8c2525f20fe323dc56098f6c1a60ba789a8dc0e1382a4cae64ff"
+      "sha256": "4ea3738d9565be093e5d9fded4bc18df0373110ab70210cc6c918e3279912b32"
     },
     "use_cases.evidence.json": {
       "from": "console:site/truth/use_cases.evidence.json",
-      "sha256": "97545b92802c938bb6746b69e3bf693e2bd33a5d21355665e1813b1e0b2571d9"
+      "sha256": "b6d6faefe8bc8fe4b6fcbb91d7d3f47f36d05a088cb03c7fe97bca52c342dbe0"
     },
     "use_case_pages.json": {
       "from": "console:site/truth/use_case_pages.json",
-      "sha256": "7eb85b3ed54a7ce5a6c33b6c9d844e6980ef17d772a220fb7577d811c8a3ef78"
+      "sha256": "cb716a93b49dbaf5ffaa20dbd8db6c4b896e6fc9eb9e37b9f4249c4a498d339e"
     },
     "cost_examples.json": {
       "from": "console:site/truth/cost_examples.json",

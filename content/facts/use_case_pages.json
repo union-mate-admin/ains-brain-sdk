@@ -54,11 +54,17 @@
       "cost_use": "tutor"
     },
     {
-      "slug": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
-      "title": "Memory for a clinic or booking assistant",
-      "failure": "The patient's regular appointment moved. Your assistant still offers the old slot.",
-      "case": "clinic",
+      "slug": "salon-booking-assistant",
+      "label": "Salon booking assistant",
+      "title": "Memory for a salon booking assistant",
+      "failure": "The client's regular appointment moved. Your assistant still offers the old slot.",
+      "story": {
+        "query": "When is my regular hair appointment?",
+        "before": { "text": "My regular hair appointment is on Tuesdays at 9am.", "occurred_at": "2026-02-05T08:30:00Z" },
+        "change": { "text": "My regular hair appointment moved to Thursdays at 2pm.", "occurred_at": "2026-08-12T08:30:00Z" },
+        "as_of": "2026-04-01T00:00:00Z",
+        "note": "Booked for the wrong client."
+      },
       "cost_use": "support_chat"
     }
   ]

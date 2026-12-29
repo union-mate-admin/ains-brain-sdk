@@ -126,61 +126,6 @@
    "why": "after the correction: \"chapter 7\" still recalled"
   },
   {
-   "id": "clinic",
-   "ran_at": "2026-12-10T06:20:34Z",
-   "statuses": [
-    200,
-    200,
-    200,
-    200,
-    200,
-    200,
-    200
-   ],
-   "stored": {
-    "before": {
-     "facts": [
-      {
-       "id": "9019ebe8-2b9d-4c07-9b17-9fe37776119e",
-       "fact": "The user's regular appointment is on Tuesdays at 9am."
-      }
-     ],
-     "superseded": []
-    },
-    "change": {
-     "facts": [
-      {
-       "id": "5ac90f6d-6086-48cc-8142-f5d6ec6759ad",
-       "fact": "The user's regular appointment moved to Thursdays at 2pm."
-      }
-     ],
-     "superseded": [
-      {
-       "id": "9019ebe8-2b9d-4c07-9b17-9fe37776119e",
-       "fact": "The user's regular appointment is on Tuesdays at 9am."
-      }
-     ]
-    }
-   },
-   "now": [
-    {
-     "id": "5ac90f6d-6086-48cc-8142-f5d6ec6759ad",
-     "fact": "The user's regular appointment moved to Thursdays at 2pm."
-    }
-   ],
-   "then": [
-    {
-     "id": "9019ebe8-2b9d-4c07-9b17-9fe37776119e",
-     "fact": "The user's regular appointment is on Tuesdays at 9am."
-    }
-   ],
-   "corrected": "5ac90f6d-6086-48cc-8142-f5d6ec6759ad",
-   "after": [],
-   "deleted": true,
-   "pass": true,
-   "why": ""
-  },
-  {
    "id": "lease",
    "ran_at": "2026-12-10T06:20:52Z",
    "statuses": [

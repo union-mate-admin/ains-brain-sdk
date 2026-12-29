@@ -14,6 +14,7 @@ import { checkItem, checkSocial } from "./check.mjs";
 import { fakeWriter, geminiWriter, CostMeter, CostCapError } from "./writer.mjs";
 import { writeDay, pickTopic, needsBackTranslation, requestFor } from "./write.mjs";
 import { publishDay, pastePack, capAllows, markIntents } from "./publish.mjs";
+import { languageClaimsIn } from "./rules.mjs";
 import { loadItems, signature, nearDuplicate } from "./record.mjs";
 import { languageCheck } from "./language-check.mjs";
 import { CHANNELS } from "./channels/index.mjs";
@@ -753,6 +754,7 @@ test("facts copied for the writer hold no test records", () => {
   const text = readFileSync(join(REPO, "content", "facts", "features.json"), "utf8");
   assert.ok(JSON.parse(text).features.length > 5);
   assert.doesNotMatch(text, /"tests"|"passed"|research\/|RESULTS\.md/);
+  assert.doesNotMatch(text, /test runs?\b|of (forty|ninety)/i, "known gaps carry no test counts");
   assert.doesNotMatch(text, /\{(gateway|billing|console)\./, "configured numbers are filled in");
 });
 
@@ -762,4 +764,35 @@ test("the writer is given its use case's own docs page to link, and is not asked
   const { system } = requestFor("source", { topic: topics[0], bundle, date: START });
   assert.ok(system.includes(`/docs/use-cases/${topics[0].use_case} `));
   assert.match(system, /no ```json block/);
+});
+
+test("facts: an article gives no test results (published 2026-12-29)", async () => {
+  const { en, state } = await goodDay();
+  const facts = (line) => checkItem(withProse(en, line), ctx(state)).reasons.filter((r) => /test result given/.test(r)).length > 0;
+  assert.ok(facts("One of 40 corrections in four live test runs was lost while we were releasing a new version."));
+  assert.ok(facts("It got 39 out of 40 right."));
+  assert.ok(!facts("A correction was lost while we were releasing a new version."));
+  assert.ok(!facts("The player joined in the middle of 2026 and is one of our testers."));
+});
+
+test("language claims: the everyday French and Spanish word for local is not one (French held back 2026-12-29)", () => {
+  assert.deepEqual(languageClaimsIn("la taverne locale", "fr"), []);
+  assert.deepEqual(languageClaimsIn("tiendas locales", "es"), []);
+  assert.deepEqual(languageClaimsIn("every locale", "en"), ["locale"]);
+  assert.equal(languageClaimsIn("toutes les langues", "fr").length, 1);
+});
+
+test("no health example: neither a topic nor an article (our Terms do not allow health data)", async () => {
+  assert.doesNotMatch(readFileSync(join(REPO, "content", "topics.json"), "utf8"), /clinic|patient/i);
+  const { en, state } = await goodDay();
+  assert.equal(checkItem(withProse(en, "The clinic calls its patients."), ctx(state)).results.banned, "fail");
+  assert.equal(checkItem(withProse(en, "The salon calls its clients."), ctx(state)).results.banned, "pass");
+});
+
+test("topics come from this branch: an old copy on the data branch cannot bring a retired topic back", () => {
+  const dir = contentDir(allPassed());
+  writeFileSync(join(dir, "topics.json"), JSON.stringify({ topics: [{ id: "retired-topic", product: "brain", kind: "use-case", facts: [] }] }));
+  const r = spawnSync(process.execPath, [join(REPO, "scripts", "daily", "write.mjs")], { env: { PATH: process.env.PATH, DRY_RUN: "1", CONTENT_DIR: dir, TODAY: "2026-12-30", DAILY_PRODUCT: "brain" }, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /topic (?!retired-topic)[a-z0-9-]+/);
 });
