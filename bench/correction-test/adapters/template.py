@@ -7,6 +7,9 @@ Rules that keep results comparable:
 - Pass said_at to the service as the time the statement was made, if it has such a field.
 - If the service has no "as of" on recall, either compute it from dates the service returns (say so in a comment) or
   return what it returns now and let the earlier-date checks fail. Do not invent dates.
+- If the service has no field for the time, leave said_at out; do not write the date into the text. Report the late_*
+  groups as "not supported": without dates, an old statement that arrives last looks like a move back.
+- If the service finally refuses a statement, add 1 to self.refused and return; do not raise.
 - If you send a request again, add 1 to self.retries.
 """
 import os
@@ -30,7 +33,7 @@ class Adapter(MemoryService):
         raise NotImplementedError
 
     def settle(self, user):
-        # Optional: if the service ingests in the background, wait here until it is done. Called once before the questions.
+        # Optional: if the service ingests in the background, wait here until it is done. Called after every store.
         return None
 
     def ask(self, user, question, as_of=None):
