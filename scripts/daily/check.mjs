@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { words } from "../content-queue.mjs";
 import { OUR_HOSTS, OUR_PATHS, SITE, CONTENT_DIR, REPO, today } from "./config.mjs";
-import { bannedIn, aiWordHits, languageClaimsIn, spelledNumbersIn, forCheck } from "./rules.mjs";
+import { bannedIn, aiWordHits, languageClaimsIn, spelledNumbersIn, testFiguresIn, healthWordsIn, forCheck } from "./rules.mjs";
 import { numberTokens, loadProductBundle } from "./bundle.mjs";
 import { productOf } from "./products.mjs";
 import { langState, loadItems, loadState, updateItem, signature, nearDuplicate } from "./record.mjs";
@@ -443,9 +443,11 @@ export function checkItem(item, { bundle, languageState, source, titles }) {
   if (!m.description) fm.push("description is empty");
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(m.slug ?? "")) fm.push("slug must be lowercase words joined by hyphens");
   put("front_matter", fm);
-  put("banned", bannedIn(text, { lang: item.lang, product }).map((w) => `banned word: ${w}`));
-  put("language_claims", languageClaimsIn(text).map((w) => `language claim: ${w}`));
-  put("facts", [...factProblems(text, bundle), ...spelledNumbersIn(text, item.lang).map((w) => `number spelled out (write digits, so it can be checked): ${w}`)]);
+  put("banned", [...bannedIn(text, { lang: item.lang, product }).map((w) => `banned word: ${w}`),
+    ...(item.lang === "en" && product.id === "brain" ? healthWordsIn(text).map((w) => `health example, which our Terms do not allow: ${w}`) : [])]);
+  put("language_claims", languageClaimsIn(text, item.lang).map((w) => `language claim: ${w}`));
+  put("facts", [...factProblems(text, bundle), ...spelledNumbersIn(text, item.lang).map((w) => `number spelled out (write digits, so it can be checked): ${w}`),
+    ...(item.lang === "en" ? testFiguresIn(proseOf(item.body)).map((w) => `test result given: "${w}" (say the known gap in plain words, without figures)`) : [])]);
   put("code", codeProblems(item.body, bundle, { requireSample: item.lang === "en" }));
   put("links", linkProblems(text));
   if (item.lang === "en") {
@@ -480,7 +482,7 @@ export function checkSocial({ channel, lang, text, core, url }, { bundle, record
   for (const w of spelledNumbersIn(text, lang)) reasons.push(`number spelled out: ${w}`);
   for (const w of bannedIn(text, { lang, product, checkAIWord: false })) reasons.push(`banned word: ${w}`);
   if (product.forbidAIWord) for (const w of aiWordHits(forCheck(core ?? text), lang)) reasons.push(`banned word: ${w}`);
-  for (const w of languageClaimsIn(text)) reasons.push(`language claim: ${w}`);
+  for (const w of languageClaimsIn(text, lang)) reasons.push(`language claim: ${w}`);
   for (const p of factProblems(text, bundle)) reasons.push(p);
   for (const p of linkProblems(text)) reasons.push(p);
   if (!text.includes(url ?? `${SITE}/blog/`)) reasons.push("no link to the own-site page");

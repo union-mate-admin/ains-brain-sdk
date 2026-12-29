@@ -90,9 +90,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-pending",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-pending",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Handle a write whose outcome is not known yet",
       "angle": "A write can answer 202 with a request id; wait for its status before sending it again.",
       "calls": [
@@ -102,9 +102,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#pending",
         "features#idempotency"
       ]
@@ -183,9 +181,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-access",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-access",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "See every call made under a grant",
       "angle": "List every call other users made under a user's grants, newest first.",
       "calls": [
@@ -194,9 +192,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#sharing"
       ]
     },
@@ -290,9 +286,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-as-of",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-as-of",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Ask what was true at a past date",
       "angle": "Recall with as_of to answer as things stood on a past date, next to what is true now.",
       "calls": [
@@ -301,9 +297,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#as_of",
         "features#recall"
       ]
@@ -402,9 +396,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-retries",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-retries",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Retry a write without storing it twice",
       "angle": "The client sends an Idempotency-Key and reuses it on every retry, so a write is stored and charged once.",
       "calls": [
@@ -412,9 +406,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#idempotency",
         "features#retain"
       ]
@@ -495,9 +487,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-cost",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-cost",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Estimate the monthly cost per active end user",
       "angle": "Work out what memory costs a month for one active end user from the price table: units are one per 4 bytes, rounded up.",
       "calls": [
@@ -506,9 +498,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "prices#retain",
         "prices#recall",
         "features#prepaid",
@@ -607,25 +597,6 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-never-true",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
-      "angle_title": "Remove a fact that was never true",
-      "angle": "When the end user says a fact was never right, a never_true correction hides it from every answer from then on.",
-      "calls": [
-        "recall",
-        "correct"
-      ],
-      "facts": [
-        "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
-        "features#corrections",
-        "features#recall"
-      ]
-    },
-    {
       "id": "support-agent-as-of",
       "use_case": "support-agent",
       "label": "Customer support agent",
@@ -714,9 +685,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-errors",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-errors",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Handle the API's typed errors",
       "angle": "Catch the client's typed errors (an empty balance, a rate limit, a conflict) and decide what the agent does next.",
       "calls": [
@@ -725,9 +696,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#idempotency",
         "features#prepaid"
       ]
@@ -806,9 +775,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-test-key",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-test-key",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Try it on the sandbox's demo person with a test key",
       "angle": "A free test key reaches a sandbox with a demo person; recall with as_of to see the earlier truth before using a live key.",
       "calls": [
@@ -816,9 +785,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#test_keys",
         "features#as_of"
       ]
@@ -916,25 +883,6 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-update",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
-      "angle_title": "Mark a fact as no longer true",
-      "angle": "An update correction says a fact was true and no longer is; it stays in the fact's history.",
-      "calls": [
-        "correct",
-        "history"
-      ],
-      "facts": [
-        "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
-        "features#corrections",
-        "features#history"
-      ]
-    },
-    {
       "id": "support-agent-never-true",
       "use_case": "support-agent",
       "label": "Customer support agent",
@@ -1029,9 +977,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-export",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-export",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Export everything stored for one end user",
       "angle": "One call returns everything stored for an end user as JSON, and it is never refused for an empty balance.",
       "calls": [
@@ -1039,9 +987,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#export",
         "features#isolation"
       ]
@@ -1139,9 +1085,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-status",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-status",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Check the service before you call it",
       "angle": "Ask whether the service can serve memory now (ok or degraded) and keep the agent working when it cannot.",
       "calls": [
@@ -1150,9 +1096,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#recall",
         "features#pending"
       ]
@@ -1247,9 +1191,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-history",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-history",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Show where a fact came from and how it changed",
       "angle": "Read one fact's change records, oldest first, to show the end user where an answer came from.",
       "calls": [
@@ -1258,9 +1202,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#history",
         "features#as_of"
       ]
@@ -1355,9 +1297,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-delete",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-delete",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Delete one end user and keep the receipt",
       "angle": "One call deletes every fact, history, grant and access record of an end user and returns a receipt; it is free.",
       "calls": [
@@ -1365,9 +1307,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#delete",
         "features#isolation"
       ]
@@ -1462,9 +1402,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-store-recall",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-store-recall",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Store what a user said and recall it for a question",
       "angle": "Store each thing the end user says with when it was said, then recall the facts that answer a plain question, with the sentence each came from.",
       "calls": [
@@ -1473,9 +1413,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#retain",
         "features#recall"
       ]
@@ -1573,9 +1511,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-list",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-list",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "List every current fact of one end user",
       "angle": "Page through an end user's current facts with iterFacts, read as of one moment so nothing is skipped or repeated.",
       "calls": [
@@ -1584,9 +1522,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#as_of",
         "features#retain"
       ]
@@ -1669,9 +1605,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-grants",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-grants",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Let one end user share memory with another",
       "angle": "An end user grants another end user read or read_write access, optionally until a date, and can revoke it.",
       "calls": [
@@ -1681,9 +1617,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#sharing"
       ]
     },
@@ -1779,9 +1713,9 @@
       ]
     },
     {
-      "id": "clinic-booking-assistant-replace",
-      "use_case": "clinic-booking-assistant",
-      "label": "Clinic or booking assistant",
+      "id": "salon-booking-assistant-replace",
+      "use_case": "salon-booking-assistant",
+      "label": "Salon booking assistant",
       "angle_title": "Let a newer fact replace the older one",
       "angle": "When the user says something new about the same thing, the newer fact replaces the older one and the older one stays in history.",
       "calls": [
@@ -1790,9 +1724,7 @@
       ],
       "facts": [
         "launch#",
-        "pages#clinic-booking-assistant",
-        "use_cases#clinic",
-        "evidence#clinic",
+        "pages#salon-booking-assistant",
         "features#retain",
         "features#history"
       ]

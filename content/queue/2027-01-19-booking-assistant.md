@@ -1,13 +1,13 @@
 ---
 title: "Your booking assistant still offers the old slot"
 tags: ai, python, agents, memory
-canonical_url: "https://dev-brain.ai-no-te.io/docs/use-cases/clinic-booking-assistant"
+canonical_url: "https://dev-brain.ai-no-te.io/docs/use-cases/salon-booking-assistant"
 publish_on: 2027-01-19
 ---
 
 In February a client tells your booking assistant: "My regular appointment is on Tuesdays at 9am." Every few weeks the assistant offers the next Tuesday at 9. In August the client says: "My regular appointment moved to Thursdays at 2pm." The assistant confirms the change. Two weeks later it sends the usual message: "Shall I hold Tuesday at 9am for you?"
 
-The client has to explain the change a second time, to software that already said "got it". For a clinic, a salon or a fitness studio, that is the moment a client decides to phone instead, and the assistant stops saving anyone time.
+The client has to explain the change a second time, to software that already said "got it". For a salon or a fitness studio, that is the moment a client decides to phone instead, and the assistant stops saving anyone time.
 
 ## Why the old slot comes back
 

@@ -91,7 +91,7 @@ const RULES = (slug, useCase) => `Rules (a program checks every one; an article 
 1. State only facts found in FACTS or SDK. Every number, price, date, endpoint and field name you write must appear there exactly as given. Do not compute or round new numbers. Do not invent customers, results or quotes. Never give test results or counts; when FACTS names a known gap in something you describe, say it once in plain words, without figures.
 2. Tutorial form, 600 to 900 words of prose (code not counted; aim for 750): a short story from the use case, why an agent gets it wrong, the API idea, one TypeScript code sample, how to use it in an agent, and a closing "## Try it" section that ends with the link ${SITE}/?ref=blog-${slug}
 3. Use "## " headings. One \`\`\`ts code block (a second one is allowed). The code uses only the package "ains-brain" and only the calls under SDK, with arguments exactly as their signatures show (an object for retain, recall and correct; an id string first for the user methods). Only fields listed for each request type. Put any comment on its own line starting with //. Keep strings in the code in English.
-4. Never use these words in any form: ${BANNED_EXAMPLES}. Name no company, product, engine or test other than AINS Brain and its SDK.
+4. Never use these words in any form: ${BANNED_EXAMPLES}. Name no company, product, engine or test other than AINS Brain and its SDK. No health, medical, legal or financial example.
 5. Do not mention human languages, translation or locales at all.
 6. Links: only ${SITE}/... and nothing else. Besides the closing link, link once, where it helps the reader, to ${SITE}/docs/use-cases/${useCase} (this use case) and to no other page.
 7. Where FACTS says a feature is "preview", say it is in preview. The service is in public beta.
@@ -391,10 +391,8 @@ async function main() {
   } else {
     prod = productForDate(date, process.env);
   }
-  const overrideTopics = prod.id === "brain"
-    ? join(contentDir, "topics.json")
-    : join(contentDir, "products", prod.id, "topics.json");
-  const topicsFile = existsSync(overrideTopics) ? overrideTopics : prod.topicsFile(REPO);
+  // the topics on this branch, never the old copy on the data branch: a topic retired here must not be written again
+  const topicsFile = prod.topicsFile(REPO);
   const topics = JSON.parse(readFileSync(topicsFile, "utf8")).topics;
   const bundle = loadProductBundle(REPO, prod.id);
   const model = process.env.DAILY_WRITER_MODEL || DEFAULT_WRITER_MODEL;
