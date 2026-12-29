@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Still treating past player actions as current truth? An update correction in AINS Brain marks outdated state while preserving history, so companions recognize a new class without forgetting old paths.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-update?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Does your companion greet a mage with arrows because they started out as a ranger? Wiping facts deletes progress, while keeping them confuses timelines. An update correction in AINS Brain marks a past fact as no longer active while keeping it in the timeline, so your NPC recognizes present skills without losing the story. #GameDev\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-update?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Does your companion think a player is still a ranger months after switching to mage? Use update corrections in AINS Brain to fix active facts.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-update?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "Does your game companion still address a player by an old character class months after they made a switch? Agents often treat past notes as current facts. But deleting the past fact erases the journey entirely. AINS Brain adds a corrections feature with kind: \"update\". It marks an earlier fact as no longer true while preserving it inside that fact's history. When your companion enters dialogue, recall prioritizes current facts, but can still inspect previous states to reminisce about past milestones without confusing past roles with active abilities.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/game-npc-memory-update?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "プレイヤーがジョブを変更したのにNPCが昔のクラス前提で話しかけてきませんか？ AINS Brainの修正機能なら、過去の記録を消去せずに「かつて真実だった」履歴として保持できます。エージェントは過去の旅路を認識しながら、最新の状態に合わせて会話を進められます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/game-npc-memory-update?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "キャラの状態変化でエージェントが過去と現在の事実を取り違えていませんか？AINS Brainなら過去の記録を消さずに現在の状態へ安全に更新できます。 #NPC\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/game-npc-memory-update?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "ユーザーやキャラクターの状態が時間とともに変化したとき、エージェントが古い事実を現在の真実と混同してしまった経験はありませんか？ 過去のログを単に上書き削除すると、それまでの軌跡や思い出まで失われてしまいます。AINS Brainのupdate修正機能を使えば、元のファクトを履歴に残したまま「今は真実ではない」と示し、エージェントは過去の経歴を理解したうえで現在の新しい状態に合わせた受け答えが可能です。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/game-npc-memory-update?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Begrüßt Ihr Spiel-Begleiter den Spieler immer noch als Waldläufer, obwohl er längst Magier ist? Vergangene Fakten einfach zu löschen nimmt der Spielfigur ihre Geschichte. AINS Brain markiert veraltete Fakten mit einer Update-Korrektur als vergangen, sodass Ihr NPC die Entwicklung versteht, statt Zustände zu verwechseln. #GameDev\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/game-npc-memory-update?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Wechselt ein Spieler in Ihrem Rollenspiel die Klasse, verharren Konversationsagenten oft im alten Zustand oder vergessen frühere Erfolge komplett, wenn Daten einfach überschrieben werden. Mit AINS Brain setzen Sie Korrekturen mit kind: \"update\" ein. Dadurch bleibt dokumentiert, dass ein Fakt früher wahr war, aber nicht mehr der Gegenwart entspricht. Ihr NPC erkennt bei Abfragen sofort den neuen Zustand an, kann über die Faktenhistorie aber weiterhin auf vergangene Meilensteine des Spielers eingehen.\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/game-npc-memory-update?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Votre PNJ prend encore un joueur pour un rôdeur alors qu'il est devenu mage ? Écraser les données fait perdre le passé, tout garder confond le présent. Avec AINS Brain, appliquez une correction de type update : votre agent sait qui est le joueur aujourd'hui tout en conservant l'historique complet de son parcours. #Gamedev\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/game-npc-memory-update?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Un joueur change de classe après des mois d'aventure, mais votre PNJ continue de lui parler de son ancien rôle ? Ce décalage arrive souvent quand un agent traite d'anciens dialogues comme des faits actuels. Supprimer la donnée efface l'aventure passée ; la laisser intacte brise l'immersion. En gérant les transitions via une correction de type update dans AINS Brain, votre agent fait la distinction entre ce qui était vrai hier et ce qui l'est aujourd'hui. Il peut ainsi saluer les nouveaux sorts du joueur tout en se souvenant de ses exploits passés à l'arc grâce à l'historique des faits. #Gamedev\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/game-npc-memory-update?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "플레이어가 전직했는데 NPC가 옛날 직업으로 부르나요? AINS Brain의 correct 기능으로 과거 기록은 남기면서 상태를 갱신하세요.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/game-npc-memory-update?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "대화 세션이 누적되면서 에이전트가 예전 상태와 현재 상태를 혼동하고 있나요? 단순히 이전 기록을 삭제하면 유저의 성장 여정이 사라집니다. AINS Brain의 update 수정을 활용하면 과거의 진술을 히스토리에 보존하면서 만료 처리할 수 있습니다. NPC가 과거의 행적을 기억하면서도 현재의 변경 사항을 정확히 인지하게 만들어 보세요.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/game-npc-memory-update?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tus NPCs tratan hechos antiguos como verdades actuales al cambiar de clase? Con AINS Brain y las correcciones kind: \"update\", marcas qué dato dejó de ser vigente sin borrar el pasado. Tu agente reconoce la clase activa y consulta el historial para recordar la trayectoria anterior del jugador sin confundir su estado. #Gamedev\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/game-npc-memory-update?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Seu NPC ainda trata o jogador como arqueiro meses depois de ele ter virado mago? Apagar dados antigos destrói a jornada, mas manter tudo confunde o estado atual. Com o AINS Brain, você marca o fato antigo via update em correct: o agente prioriza a classe atual, mas ainda acessa o histórico para lembrar do passado do herói. #Gamedev\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/game-npc-memory-update?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
