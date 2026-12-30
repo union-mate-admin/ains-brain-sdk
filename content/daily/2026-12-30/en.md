@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"devto":{"url":"https://dev.to/union_mate/handling-pending-writes-in-a-salon-booking-assistant-31jk","at":"2026-12-30"},"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n5tvhdwr5n2n","at":"2026-12-30"}}
 ---
 
 A regular client contacts your salon to check on their schedule. In February, the client stated that their regular hair appointment is on Tuesdays at 9am. Six months later, in August, the client reaches out again because their regular hair appointment moved to Thursdays at 2pm. When the client later asks when their regular hair appointment is, an assistant without proper memory handling can fail to register the change or offer the old slot.

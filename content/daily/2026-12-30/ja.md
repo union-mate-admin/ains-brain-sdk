@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"spot check: not this one"}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n5tvheoyug2b","at":"2026-12-30"}}
 ---
 
 定期的な顧客がスケジュールを確認するためにサロンに連絡してきます。2月、その顧客は定期的なヘア予約が火曜日の午前9時であると伝えました。6か月後の8月、定期的なヘア予約が木曜日の午後2時に移動したため、顧客は再度連絡してきます。顧客が後で定期的なヘア予約がいつであるかを尋ねた際、適切な記憶処理を持たないアシスタントは変更の登録に失敗したり、古い枠を提案したりする可能性があります。

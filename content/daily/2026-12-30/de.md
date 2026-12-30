@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"spot check: not this one"}
-published: {}
+published: {"mastodon":{"url":"https://mastodon.social/@union_mate_jp/117872390537142260","at":"2026-12-30"}}
 ---
 
 Ein Stammkunde kontaktiert Ihren Salon, um seinen Zeitplan zu überprüfen. Im Februar gab der Kunde an, dass sein regulärer Friseurtermin dienstags um 9 Uhr stattfindet. Sechs Monate später, im August, meldet sich der Kunde erneut, da sein regulärer Friseurtermin auf donnerstags um 2 Uhr nachmittags verschoben wurde. Wenn der Kunde später fragt, wann sein regulärer Friseurtermin ist, kann ein Assistent ohne ordnungsgemäße Speicherverwaltung daran scheitern, die Änderung zu erfassen, oder den alten Termin anbieten.
