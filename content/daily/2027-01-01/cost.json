@@ -1,0 +1,11 @@
+{
+  "date": "2027-01-01",
+  "spent_usd": 0.25964,
+  "cap_usd": 1,
+  "calls": 31,
+  "tokens_in": 54268,
+  "tokens_out": 23765,
+  "price_in_per_m": 1.5,
+  "price_out_per_m": 7.5,
+  "stopped": null
+}
