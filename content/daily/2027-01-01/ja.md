@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"spot check: not this one"}
-published: {}
+published: {"qiita":{"url":"https://qiita.com/union_mate/items/6915422738022d85eb5e","at":"2027-01-01"},"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n5ywj4356f2q","at":"2027-01-01"}}
 ---
 
 顧客がサロンに電話して定期的なヘアスタイリングのセッションを手配します。2月に、その顧客は定期的な予約を火曜日の9amに登録しました。6か月後の8月に、定期予約は木曜日の2pmに変更されました。別の人物がその顧客の代理としてスケジュールを確認したり予約を変更したりするために電話をかけた際、ソフトウェアが古い枠を確認したり誤った顧客に対して予約を行ったりすると、混乱が容易に発生します。

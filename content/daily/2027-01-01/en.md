@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n5ywj3hcpq2b","at":"2027-01-01"},"mastodon":{"url":"https://mastodon.social/@union_mate_jp/117883723822978519","at":"2027-01-01"}}
 ---
 
 A client calls a salon to arrange recurring hair styling sessions. In February, the client registered their regular appointment for Tuesdays at 9am. Six months later, in August, the regular appointment moved to Thursdays at 2pm. When another person calls to check the schedule or modify an appointment on that client's behalf, confusion easily happens if the software checks an outdated slot or books for the wrong client.
