@@ -10,7 +10,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"spot check: not this one"}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:y7ch2bqtrdt7p2j6p2jv524u/post/3n63w6mohwf2q","at":"2027-01-02"}}
 ---
 
 常連客がサロンで定期的な予約を入れます。2月、彼女はアシスタントに、定期的なヘアカットの予約は火曜日の午前9時であると伝えます。6か月後の8月、彼女の個人的な予定が変わり、定期的な予約が木曜日の午後2時に移動したことをサロンスタッフに知らせます。その後、4月に予約された予約に関して質問が生じます。最新のメッセージのみを記憶しているか、時系列を混同しているアシスタントは、過去の予約を現在の取り決めに照らし合わせて評価したり、春の間にどの枠が有効であったかについて混乱したりします。

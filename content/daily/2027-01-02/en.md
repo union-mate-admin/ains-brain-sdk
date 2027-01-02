@@ -9,7 +9,7 @@ index: true
 publish: true
 checks: {"pass":true,"results":{"front_matter":"pass","banned":"pass","language_claims":"pass","facts":"pass","code":"pass","links":"pass","length":"pass","structure":"pass","back_translation":"pass","gate":"pass"},"reasons":[]}
 back_translation: {"checked":false,"required":false,"reason":"source article"}
-published: {}
+published: {"bluesky":{"url":"https://bsky.app/profile/did:plc:wzn7i5cqfehguotoyy2rzh6f/post/3n63w6m6bzm2d","at":"2027-01-02"}}
 ---
 
 A regular client books a standing appointment at a salon. In February, she tells the assistant that her regular hair appointment is on Tuesdays at 9am. Six months later, in August, her personal schedule shifts, and she lets the salon staff know that her regular hair appointment moved to Thursdays at 2pm. Later on, a question arises regarding an appointment booked in April. An assistant that only remembers the latest message or confuses chronology will evaluate past bookings against current arrangements, or get confused about what slot was valid during the spring.
