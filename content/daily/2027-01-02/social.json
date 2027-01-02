@@ -1,0 +1,77 @@
+{
+  "bluesky:en": {
+    "text": "Did a user change their recurring schedule, breaking your audits? A past-dated recall lets your assistant fetch what was true on that specific date, without overwritten context. #developers\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/salon-booking-assistant-as-of?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:en": {
+    "text": "Why does checking an earlier transaction make it look wrong after a user updates their preferences? Overwriting old state erases history, but keeping both confuses your assistant. Supplying an `as_of` date to your recall query answers with the facts active at that past moment, complete with the source sentence explaining where each fact originated.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/salon-booking-assistant-as-of?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "x:en": {
+    "text": "Does updating a routine break past records? Query past facts as they stood on a given date to verify earlier actions correctly. #database\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/salon-booking-assistant-as-of?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:en": {
+    "text": "When a client changes a routine, simple key-value memory breaks. If your assistant updates a standing Tuesday appointment to Thursdays in August, reviewing an April visit against current records makes the past booking look wrong. Overwriting the previous state erases your audit trail, while keeping contradictory statements side by side causes confusion. With AINS Brain, passing `as_of` to a recall query returns the facts that were active at that exact past date, as known now. Your assistant retrieves the original slot for spring audits, while an open query returns current availability.\n\nAI-assisted\nhttps://dev-brain.ai-no-te.io/blog/en/salon-booking-assistant-as-of?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "bluesky:ja": {
+    "text": "ユーザーの予定変更で過去の記録と矛盾が生じていませんか？履歴を上書きせず日付付きで管理すれば、as_ofを指定して「その過去日時点で正しかった事実」を取り出せます。当時の判断理由を遡って確認可能です。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/salon-booking-assistant-as-of?ref=bluesky",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ja": {
+    "text": "ユーザーの希望変更で過去履歴と食い違っていませんか？as_ofを使えば特定の日付時点で有効だった事実を取得できます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/salon-booking-assistant-as-of?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ja": {
+    "text": "チャット履歴やKVストアでユーザーの登録情報が変わったとき、過去の決定を正しく振り返れず困っていませんか？ 日付付きで事実を保持しておけば、想起クエリに as_of を渡すだけで、その過去の日付時点で有効だった事実を取り出せます。発言日時や根拠となるソース文も得られるため、当時の判断を正確に確認できます。\n\nAI支援で作成\nhttps://dev-brain.ai-no-te.io/blog/ja/salon-booking-assistant-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:de": {
+    "text": "Was tun, wenn ein Nutzer Termine ändert und der Chatbot alte Buchungen mit neuen Absprachen verwechselt? Mit dem Parameter as_of liefert AINS Brain genau die Fakten zurück, die an einem bestimmten vergangenen Tag gültig waren – inklusive Zeitpunkt der Aussage und Quellsatz. Alte Entscheidungen bleiben so nachvollziehbar.\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/salon-booking-assistant-as-of?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:de": {
+    "text": "Kennt Ihr das? Ein Nutzer ändert seine wöchentliche Routine, und der Assistent hält plötzlich alte Kalendereinträge für fehlerhaft, weil er den neuen Stand rückwirkend annimmt. Einfache Verläufe überschreiben oft die Vergangenheit oder vermischen widersprüchliche Angaben. Mit AINS Brain lässt sich dieser Verlauf zeitlich trennen: Übergeben Sie as_of an die Abfrage, liefert der Dienst die Fakten, die zu diesem historischen Zeitpunkt galten. Ohne Zeitangabe erhalten Sie den aktuellen Stand. Ihr System prüft Quelltext und Ursprung, bevor Termine falsch verschoben werden. #Softwareentwicklung\n\nMit KI-Unterstützung geschrieben\nhttps://dev-brain.ai-no-te.io/blog/de/salon-booking-assistant-as-of?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "mastodon:fr": {
+    "text": "Votre application sait-elle ce qui était vrai il y a six mois sans écraser le présent ? Quand un client déplace une routine récurrente, les bases clés-valeurs mélangent souvent passé et présent. En passant `as_of` à un appel de recall, votre agent retrouve les faits exacts actifs à une date précise, accompagnés de leur phrase source. #dev\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/salon-booking-assistant-as-of?ref=mastodon",
+    "ok": true,
+    "reasons": []
+  },
+  "linkedin:fr": {
+    "text": "Un client change son créneau récurrent en août. Que répond votre assistant si on l'interroge sur un rendez-vous réservé en avril ? Si vous écrasez l'information, vous détruisez l'historique d'audit. Si vous conservez tout en vrac dans l'historique de discussion, deux faits contradictoires s'opposent. Avec AINS Brain, vous pouvez interroger l'état de la mémoire à un instant précis via le paramètre `as_of`. Votre agent reçoit les faits vérifiables valides à cette date exacte, avec le moment où cela a été formulé et le texte d'origine, tout en conservant le créneau actuel pour aujourd'hui.\n\nRédigé avec l'aide de l'IA\nhttps://dev-brain.ai-no-te.io/blog/fr/salon-booking-assistant-as-of?ref=linkedin",
+    "ok": true,
+    "reasons": []
+  },
+  "x:ko": {
+    "text": "고객 일정이 바뀌었을 때 이전 예약 기록이 꼬이나요? as_of로 과거 특정 시점에 유효했던 사실을 조회해 확인하세요.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/salon-booking-assistant-as-of?ref=x",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:ko": {
+    "text": "사용자가 일정을 변경한 뒤 예전 내역을 확인하면 현재 정보로 덮어씌워져 기록이 꼬인 적 없으신가요? AINS Brain의 recall 호출에 as_of를 전달하면, 변경 전 특정 날짜에 실제로 유효했던 일정 사실과 출처 원본 문장을 그대로 받아와 과거 결정을 정확히 검증할 수 있습니다.\n\nAI 지원으로 작성\nhttps://dev-brain.ai-no-te.io/blog/ko/salon-booking-assistant-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:es": {
+    "text": "¿Tu asistente confunde horarios pasados cuando un usuario cambia su rutina? Al sobrescribir datos pierdes la opción de auditar citas previas. Con el parámetro as_of en AINS Brain, consultas exactamente qué hechos eran válidos en una fecha anterior, recuperando el horario antiguo para citas pasadas sin alterar el actual. #Desarrollo\n\nEscrito con ayuda de IA\nhttps://dev-brain.ai-no-te.io/blog/es/salon-booking-assistant-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  },
+  "threads:pt-BR": {
+    "text": "Seu assistente sobrescreve preferências antigas quando um usuário muda a rotina? Com o parâmetro as_of no AINS Brain, você consulta exatamente o que era verdade em uma data passada para auditar agendamentos sem misturar com o estado atual. #Desenvolvimento\n\nEscrito com ajuda de IA\nhttps://dev-brain.ai-no-te.io/blog/pt-br/salon-booking-assistant-as-of?ref=threads",
+    "ok": true,
+    "reasons": []
+  }
+}
